@@ -1,0 +1,108 @@
+:root{color-scheme:light;--papel:#fbf6ee;--tinta:#23262b;--mudo:#5d5f66;--suave:#ebe2d5;--ceu:#f26a1f;--pare:#c8102e}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--papel);color:var(--tinta);font:500 16px/1.25 Saira,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;overscroll-behavior:none}
+p{margin:0}[hidden]{display:none!important}
+button{font:600 15px/1.1 Saira,system-ui,sans-serif;color:inherit;min-height:44px;border:0;border-radius:10px;background:var(--suave);padding:4px 10px;cursor:pointer;touch-action:none}
+button:active,button[aria-pressed=true],button.on{background:var(--tinta);color:var(--papel)}
+:focus-visible{outline:3px solid var(--ceu);outline-offset:2px}
+#tela{position:relative;flex:1;min-height:0;background:#f58a3c;overflow:hidden}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#placar{position:absolute;left:max(12px,env(safe-area-inset-left));top:10px;display:flex;gap:16px;background:var(--tinta);color:var(--papel);border-radius:12px;padding:7px 14px 8px;pointer-events:none}
+#placar b{display:block;font-size:20px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+#placar span{font-size:13px;opacity:.82;white-space:nowrap}
+#topo{position:absolute;right:max(12px,env(safe-area-inset-right));top:10px;display:flex;gap:8px}
+#topo button{background:var(--papel)}#topo button:active{background:var(--tinta)}
+#aviso{position:absolute;left:0;right:0;margin:0 auto;bottom:14px;width:fit-content;max-width:min(88%,460px);background:var(--papel);border-radius:12px;padding:9px 16px;font-weight:600;text-align:center;opacity:0;transition:opacity .18s;pointer-events:none}
+#aviso.vis{opacity:1}#aviso.forte{background:var(--pare);color:#fff}
+#bPar,#bTec{display:none}#topo #bPar{background:var(--pare);color:#fff;min-width:88px}#topo #bPar[aria-pressed=true]{background:#fff;color:var(--pare);box-shadow:inset 0 0 0 4px var(--pare)}
+body[data-modo=pc] #bPar{display:block}
+#bUsa{position:absolute;left:max(12px,env(safe-area-inset-left));top:74px;background:var(--papel)}
+body[data-modo=pc] #bUsa,body[data-modo=tela] #bUsa{display:none}
+#parado{position:absolute;left:0;right:0;top:44%;margin:0 auto;width:fit-content;max-width:88%;background:var(--pare);color:#fff;border-radius:12px;padding:12px 20px;font-size:18px;font-weight:600;text-align:center;pointer-events:none}
+#carrega{position:absolute;inset:0;display:grid;place-items:center;background:#f58a3c;font-weight:600;font-size:18px;padding:24px;text-align:center}
+#pc{display:none}
+/* ---- controles de toque */
+#ctl{flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:10px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#poses,#segura{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#poses{grid-template-columns:repeat(5,1fr);gap:6px}#poses button,#segura button{padding:4px 2px;line-height:1.05}#poses button{font-size:14px}
+#segura button{background:var(--tinta);color:var(--papel);min-height:52px}
+#segura button:active,#segura button.on{background:var(--ceu);color:var(--tinta)}
+#mais{display:grid;gap:8px 12px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px;align-items:center}.par span{grid-column:1/-1;font-size:14px;color:var(--mudo)}
+.par.tres{grid-template-columns:repeat(3,minmax(0,1fr))}.par button{padding:4px 2px;font-size:14px}
+#alavancas{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pad{position:relative;width:min(36vw,150px);aspect-ratio:1;border-radius:50%;background:var(--suave);touch-action:none;cursor:grab;flex:none}
+.pad i{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22%;border-radius:50%;background:var(--tinta)}
+.pad.on i{background:var(--ceu)}
+.pad span{position:absolute;left:0;right:0;top:9%;text-align:center;font-size:14px;color:var(--mudo);pointer-events:none}
+#parar{min-height:76px;flex:1;max-width:96px;background:var(--pare);color:#fff;font-size:18px;font-weight:700;border-radius:14px;padding:4px}
+#parar[aria-pressed=true]{background:#fff;color:var(--pare);box-shadow:inset 0 0 0 4px var(--pare)}
+#remoto{display:none}body:not([data-modo=controle]) #fCod{display:none}
+#fCod:not([hidden])~#alavancas,#fCod:not([hidden])~#poses,#fCod:not([hidden])~#segura,#fCod:not([hidden])~#mais,#fCod:not([hidden])~#remoto #rCam,#fCod:not([hidden])~#remoto #rRec{display:none!important}
+#convite{position:fixed;z-index:5;left:12px;right:12px;top:70px;margin:auto;max-width:380px;background:var(--papel);border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+#convite p{grid-column:1/-1}#bCtl{background:var(--tinta);color:var(--papel)}
+/* ---- celular deitado: a pista ocupa a tela toda e os controles ficam por cima */
+@media (orientation:landscape) and (max-height:560px){
+ body[data-modo=toque] #ctl{position:absolute;inset:auto 0 0 0;height:0;padding:0;display:block}
+ body[data-modo=toque] #alavancas{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:14px;pointer-events:none}
+ body[data-modo=toque] #alavancas>*{pointer-events:auto}
+ body[data-modo=toque] .pad{width:min(34vh,130px);background:#fbf6eed9}
+ body[data-modo=toque] #parar{flex:none;width:84px;min-height:48px;font-size:16px;margin-top:auto}
+ body[data-modo=toque] #segura{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(min(34vh,130px) + 22px);grid-template-columns:repeat(2,104px)}
+ body[data-modo=toque] #segura button{min-height:44px}
+ body[data-modo=toque] #poses{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:calc(min(34vh,130px) + 22px);grid-template-columns:repeat(2,92px)}
+ body[data-modo=toque] #poses button{background:var(--papel)}body[data-modo=toque] #poses button.on{background:var(--tinta)}
+ body[data-modo=toque] #mais{position:absolute;left:calc(max(14px,env(safe-area-inset-left)) + 198px);right:calc(max(14px,env(safe-area-inset-right)) + 224px);bottom:70px;min-width:300px;background:var(--papel);border-radius:14px;padding:12px;z-index:3}
+ #aviso{bottom:70px;max-width:36%}
+ #bUsa{left:calc(max(12px,env(safe-area-inset-left)) + 228px);top:10px}
+}
+@media (orientation:landscape) and (max-height:355px){body[data-modo=toque] #poses{grid-template-columns:repeat(3,82px)}body[data-modo=toque] #mais .par button{font-size:13px;padding:4px 0}}
+/* ---- computador: teclado, ou celular como controle */
+body[data-modo=pc] #ctl,body[data-modo=tela] #ctl{display:none}
+body[data-modo=pc] #pc,body[data-modo=tela] #pc{display:block}
+body[data-modo=pc] #placar,body[data-modo=tela] #placar{left:20px;top:18px;gap:24px;padding:10px 20px 11px}
+body[data-modo=pc] #placar b,body[data-modo=tela] #placar b{font-size:30px}
+body[data-modo=pc] #topo,body[data-modo=tela] #topo{right:20px;top:18px}
+#teclas{position:absolute;left:20px;bottom:18px;background:var(--papel);border-radius:12px;padding:10px 16px;font-size:15px;display:grid;gap:5px}
+kbd{display:inline-block;min-width:24px;margin-right:3px;padding:2px 6px;border-radius:5px;background:var(--tinta);color:var(--papel);font:600 13px/1.3 Saira,system-ui,sans-serif;text-align:center}
+#parear{position:absolute;right:20px;bottom:18px;width:360px;background:var(--papel);border-radius:12px;padding:12px 16px 12px 12px;font-size:15px;display:flex;gap:14px;align-items:center}
+#qr{width:124px;height:124px;flex:none;background:#fff;border-radius:6px;overflow:hidden}#qr svg{display:block;width:100%;height:100%}
+.cod{display:inline-block;font-weight:700;font-size:20px;letter-spacing:.12em}
+.bt{display:grid;place-items:center;min-height:44px;padding:4px 12px;border-radius:10px;background:var(--papel);color:var(--tinta);font-weight:600;font-size:15px;text-decoration:none}
+#fCod{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#fCod label{grid-column:1/-1;font-weight:600}#cod{font:700 24px/1 Saira,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;min-height:52px;border:2px solid var(--tinta);border-radius:10px;background:#fff;color:var(--tinta);padding:4px 14px;width:100%}#fCod button{background:var(--tinta);color:var(--papel)}
+body[data-modo=tela] #teclas{display:none}body[data-modo=tela] #parear{width:auto;padding:12px 16px}
+@media (max-width:820px){
+ body[data-modo=pc] #teclas{display:none}body[data-modo=pc].teclas #teclas{display:grid;bottom:auto;top:150px;left:12px;z-index:2}body[data-modo=pc] #bTec{display:block}
+ body[data-modo=pc] #placar,body[data-modo=tela] #placar{left:12px;top:10px;gap:16px;padding:7px 14px 8px}body[data-modo=pc] #placar b,body[data-modo=tela] #placar b{font-size:20px}
+ body[data-modo=pc] #topo,body[data-modo=tela] #topo{left:12px;right:12px;top:74px;flex-direction:row;justify-content:flex-start}
+ body[data-modo=pc] #aviso,body[data-modo=tela] #aviso{top:130px;font-size:16px}
+ body[data-modo=pc] #parear{left:12px;right:12px;bottom:12px;width:auto}
+}
+body[data-modo=pc] #aviso,body[data-modo=tela] #aviso{bottom:auto;top:104px;font-size:18px}
+/* ---- celular como controle da tela do computador */
+body[data-modo=controle] #tela{display:none}
+body[data-modo=controle] #ctl{flex:1;align-content:space-between;gap:12px;padding-top:14px;max-width:760px;width:100%;margin:0 auto}
+body[data-modo=controle] #remoto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body[data-modo=controle] #remoto button{font-size:14px;padding:4px}
+body[data-modo=controle] #rTxt{grid-column:1/-1;min-height:44px;display:flex;align-items:center}
+body[data-modo=controle] #rTxt{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+body[data-modo=controle] .pad{width:min(36vw,200px,46vh)}
+body[data-modo=controle] #poses button{min-height:52px}body[data-modo=controle] #segura button{min-height:64px}
+@media (orientation:landscape) and (max-height:560px){
+ body[data-modo=controle] #fCod{grid-column:1/-1;grid-template-columns:auto 200px auto}body[data-modo=controle] #fCod label{grid-column:auto;align-self:center}
+ body[data-modo=controle] #fCod:not([hidden])~#alavancas,body[data-modo=controle] #fCod:not([hidden])~#poses,body[data-modo=controle] #fCod:not([hidden])~#segura{display:none}
+ body[data-modo=controle] #ctl{position:relative;max-width:none;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto 1fr auto 1fr;grid-template-areas:"r r r" "a p b" "a s b" "a x b";gap:8px 18px;padding-top:10px;align-items:center}
+ body[data-modo=controle] #remoto{grid-area:r;grid-template-columns:minmax(0,1fr) 88px 100px 130px}body[data-modo=controle] #rTxt{grid-column:auto;font-size:15px}
+ body[data-modo=controle] #poses{grid-area:p;align-self:end}body[data-modo=controle] #segura{grid-area:s;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-modo=controle] #poses button{min-height:46px;font-size:13px}body[data-modo=controle] #segura button{min-height:46px}
+ body[data-modo=controle] #alavancas{display:contents}body[data-modo=controle] #pA{grid-area:a}body[data-modo=controle] #pB{grid-area:b}
+ body[data-modo=controle] #parar{grid-area:x;align-self:start;justify-self:center;width:min(220px,100%);max-width:none;min-height:48px}
+ body[data-modo=controle] .pad{width:min(58vh,29vw,240px)}
+ body[data-modo=controle] #mais{grid-area:s;gap:4px 12px}body[data-modo=controle] #mais:not([hidden])~#segura{display:none}
+ body[data-modo=controle] #mais .par{gap:2px 6px}
+ body[data-modo=controle] #mais .par button{font-size:13px}
+}
+@media (max-width:360px){#placar{gap:10px;padding:6px 10px}#placar b{font-size:17px}#topo{gap:6px}#topo button{padding:4px 7px;font-size:14px}}
+@media (max-width:460px){body[data-modo=toque] #topo{top:74px;flex-direction:column}}
+@media (prefers-reduced-motion:reduce){#aviso{transition:none}}

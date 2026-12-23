@@ -1,0 +1,6 @@
+Bibliotecas usadas nesta página, todas com licença MIT:
+three.js 0.180.0          https://github.com/mrdoob/three.js           Copyright 2010-2025 three.js authors
+cannon-es 0.20.0          https://github.com/pmndrs/cannon-es          Copyright 2015 cannon.js Authors
+PeerJS 1.5.5              https://github.com/peers/peerjs              Copyright 2015 Michelle Bu and Eric Zhang
+qrcode-generator 1.4.4    https://github.com/kazuhikoarase/qrcode-generator   Copyright 2009 Kazuhiko Arase
+Texto da licença MIT: https://opensource.org/license/mit

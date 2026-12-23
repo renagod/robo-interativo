@@ -1,0 +1,49 @@
+// Física do robô: um corpo rígido sobre quatro rodas com suspensão. Unidades do SI.
+import{chao,atrito,CERCA,PALETE}from'./pista.js';
+const DT=1/600,G=9.81,r=.065,M=5.435,K=1150,C=48,CUR=[-.022,.026],RODA_I=.006,TORQUE=1.5;
+export const RODAS=[['fl',.145,.171],['fr',.145,-.171],['rl',-.145,.171],['rr',-.145,-.171]], GIRO_MAX=7.98;   // 76 rpm
+const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],ad=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+const mat=([x,y,z,w])=>[[1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)],[2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)],[2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y)]];
+const mv=(m,v)=>[dt3(m[0],v),dt3(m[1],v),dt3(m[2],v)],mt=(m,v)=>[m[0][0]*v[0]+m[1][0]*v[1]+m[2][0]*v[2],m[0][1]*v[0]+m[1][1]*v[1]+m[2][1]*v[2],m[0][2]*v[0]+m[1][2]*v[1]+m[2][2]*v[2]];
+// Pontos do corpo que podem raspar no chão ou bater em algo
+const CASCO=[[.166,.05,.066],[.166,-.05,.066],[-.166,.05,.066],[-.166,-.05,.066],[0,.05,.066],[0,-.05,.066],[.07,.11,.194],[.07,-.11,.194],[-.07,.11,.194],[-.07,-.11,.194],[0,0,.30]];
+const BATE=[[.21,.2,.065],[.21,-.2,.065],[-.21,.2,.065],[-.21,-.2,.065],[.172,0,.1],[-.172,0,.1],[.145,.2,.065],[-.145,-.2,.065]];
+export class Veiculo{
+ constructor(x,y,a){this.extra=[];this.poe(x,y,a)}   // extra: pontos da mão e do objeto que também batem
+ poe(x,y,a){this.cm=[0,0,.126];this.q=[0,0,Math.sin(a/2),Math.cos(a/2)];const m=mat(this.q);this.x=ad([x,y,chao(x,y)+.002],mv(m,this.cm));this.v=[0,0,0];this.w=[0,0,0];this.massa=M;
+  this.rodas=RODAS.map(([n,X,Y])=>({n,X,Y,u:0,ant:0,om:0,ang:0,ar:false,N:0}));this.alvo=[0,0];this.resto=0;this.batida=0;this.virado=0}
+ // o centro de massa muda com o braço e com o objeto; a posição do robô não pode saltar
+ massaEm(cm,massa){const m=mat(this.q);this.x=ad(this.x,mv(m,ad(cm,this.cm,-1)));this.v=ad(this.v,cr(this.w,mv(m,ad(cm,this.cm,-1))));this.cm=cm;this.massa=massa}
+ origem(){return ad(this.x,mv(mat(this.q),this.cm),-1)}
+ anda(dt){this.resto=Math.min(this.resto+dt,.1);while(this.resto>=DT){this.resto-=DT;this.passo()}}
+ passo(){const m=mat(this.q),M_=this.massa,o=ad(this.x,mv(m,this.cm),-1),cima=[m[0][2],m[1][2],m[2][2]];let F=[0,0,-M_*G],T=[0,0,0];
+  const forca=(p,f)=>{F=ad(F,f);T=ad(T,cr(ad(p,this.x,-1),f))},velo=p=>ad(this.v,cr(this.w,ad(p,this.x,-1)));
+  let fx=m[0][0],fy=m[1][0];const fl=Math.hypot(fx,fy)||1;fx/=fl;fy/=fl;
+  this.rodas.forEach((w,i)=>{const cubo=ad(o,mv(m,[w.X,w.Y,r])),lado=i%2;           // 0 esquerda, 1 direita
+   w.N=0;w.ar=true;const eixo=cubo[2]+w.u*cima[2];
+   // Acha onde o pneu toca: o ponto mais alto do terreno sob a roda, visto pela curva do pneu
+   let zc=-9,sc=0,pw=0;if(cima[2]>.35)for(let k=-5;k<=5;k++)for(const la of[-.018,.018]){const s=k*.012,px=cubo[0]+fx*s-fy*la,py=cubo[1]+fy*s+fx*la,h=chao(px,py);
+    if(h>eixo-.008){if(k)pw+=k>0?-1:1;continue}const z=h+Math.sqrt(r*r-s*s);if(z>zc){zc=z;sc=s}}
+   if(pw){const v=velo(cubo),vf=v[0]*fx+v[1]*fy;const f=lim(pw*55-vf*70,-160,160);if(f*pw>0)forca([cubo[0],cubo[1],cubo[2]],[fx*f,fy*f,0])}   // parede mais alta que o eixo
+   const u=(zc-cubo[2])/Math.max(.3,cima[2]);
+   if(u<CUR[0]){w.u+=(CUR[0]-w.u)*.033;w.ant=w.u;w.om+=lim((this.alvo[lado]*GIRO_MAX-w.om)*1.2,-TORQUE,TORQUE)/RODA_I*DT;w.ang+=w.om*DT;return}
+   const du=(u-w.ant)/DT;w.ant=u;w.u=u;w.ar=false;let f=M_*G/4+K*u+C*lim(du,-1.2,1.2);if(u>CUR[1])f+=(u-CUR[1])*16000;f=lim(f,0,260);
+   const nz=Math.max(.34,Math.sqrt(r*r-sc*sc)/r),nh=-sc/r,N=f/nz;w.N=N;const p=[cubo[0]+fx*sc,cubo[1]+fy*sc,zc-Math.sqrt(r*r-sc*sc)];
+   const t=[fx*nz,fy*nz,-nh],l=[-fy,fx,0],v=velo(p),mu=atrito(p[0],p[1]),es=w.om*r-dt3(v,t),el=-dt3(v,l);let a=165*es,b=165*el;const h=Math.hypot(a,b),mx=mu*N;if(h>mx){a*=mx/h;b*=mx/h}
+   forca(p,[t[0]*a+l[0]*b+fx*nh*N,t[1]*a+l[1]*b+fy*nh*N,f+t[2]*a]);
+   const quer=this.alvo[lado]*GIRO_MAX;w.om+=(lim((quer-w.om)*1.2,-TORQUE,TORQUE)-a*r)/RODA_I*DT;w.ang+=w.om*DT});
+  const raspa=(p,alt,k)=>{const v=velo(p),fz=lim(k*alt-55*v[2],0,220),vh=Math.hypot(v[0],v[1])||1,at=Math.min(.45*fz,30*vh);forca(p,[-v[0]/vh*at,-v[1]/vh*at,fz])};
+  for(const c of CASCO){const p=ad(o,mv(m,c)),h=chao(p[0],p[1])-p[2];if(h>0)raspa(p,Math.min(h,.03),5200)}
+  for(const c of[...BATE,...this.extra]){const p=ad(o,mv(m,c)),alto=c[3]!==undefined&&p[2]-c[3]>PALETE.alto-.012;let n=null,d=0;
+   if(p[0]>CERCA[0]){n=[-1,0];d=p[0]-CERCA[0]}else if(p[0]<-CERCA[0]){n=[1,0];d=-CERCA[0]-p[0]}else if(p[1]>CERCA[1]){n=[0,-1];d=p[1]-CERCA[1]}else if(p[1]<-CERCA[1]){n=[0,1];d=-CERCA[1]-p[1]}
+   else if(!alto){const a=PALETE.mx-Math.abs(p[0]-PALETE.x),b=PALETE.my-Math.abs(p[1]-PALETE.y);if(a>0&&b>0)if(a<b){n=[Math.sign(p[0]-PALETE.x),0];d=a}else{n=[0,Math.sign(p[1]-PALETE.y)];d=b}}
+   if(n){const v=velo(p),vn=v[0]*n[0]+v[1]*n[1],f=lim(2600*Math.min(d,.05)-70*vn,0,170);if(vn<-.12)this.batida=1;forca(p,[n[0]*f,n[1]*f,0])}}
+  this.v=ad(this.v,F,DT/M_);const I=[.062,.066,.098],wl=mt(m,this.w),tl=mt(m,T),gi=cr(wl,[I[0]*wl[0],I[1]*wl[1],I[2]*wl[2]]);const nl=[0,1,2].map(i=>(wl[i]+(tl[i]-gi[i])/I[i]*DT)*.9998);this.w=mv(m,nl);
+  const vmax=6,vv=Math.hypot(...this.v);if(vv>vmax)this.v=this.v.map(a=>a*vmax/vv);const wm=Math.hypot(...this.w);if(wm>14)this.w=this.w.map(a=>a*14/wm);
+  this.x=ad(this.x,this.v,DT);const[a,b,c]=this.w,[x,y,z,w]=this.q,h=DT/2,q=[x+h*(a*w+b*z-c*y),y+h*(b*w+c*x-a*z),z+h*(c*w+a*y-b*x),w-h*(a*x+b*y+c*z)],n=Math.hypot(...q);this.q=q.map(k=>k/n);
+  this.virado=m[2][2]<.35?this.virado+DT:0}
+ rumo(){const m=mat(this.q);return Math.atan2(m[1][0],m[0][0])}
+ inclina(){return Math.acos(lim(mat(this.q)[2][2],-1,1))*180/Math.PI}
+ velocidade(){const m=mat(this.q);return this.v[0]*m[0][0]+this.v[1]*m[1][0]}
+}
+const lim=(v,a,b)=>Math.min(b,Math.max(a,v));

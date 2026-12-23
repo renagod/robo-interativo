@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Braço robótico móvel · Renato Souza Santana Filho</title>
+<meta name="description" content="Braço de seis juntas sobre quatro rodas com suspensão. Gire o modelo 3D, mova as juntas e pilote o robô num circuito usando o celular como controle.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://renagod.github.io/robo-interativo/">
+<meta property="og:title" content="Braço robótico móvel">
+<meta property="og:description" content="Modelo 3D interativo e simulador que se pilota pelo celular.">
+<meta property="og:image" content="https://renagod.github.io/robo-interativo/img/simulador.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F2EEE5">
+<script>try{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<header class="topo"><a href="https://renato-santana-filho.github.io/">Renato Souza Santana Filho</a><a class="pilula" href="simulador/">Pilotar</a></header>
+
+<main>
+<section class="abre">
+  <div class="fala">
+    <h1>Braço robótico móvel</h1>
+    <p class="lead">Um braço de seis juntas sobre quatro rodas com suspensão. Foi projetado para andar no asfalto, no cascalho e em terreno esburacado, e pegar objetos pelo caminho.</p>
+    <p class="acoes"><a class="bt cheio" href="simulador/">Pilotar no simulador</a><a class="bt" href="#arquivos">Baixar os arquivos</a></p>
+    <div class="partes" id="partes" role="group" aria-label="Partes do robô">
+      <button type="button" data-parte="garra" aria-expanded="false"><b>Garra</b><span>Dois dedos que fecham sempre paralelos, com um servo só e borracha nas pontas. Abre cerca de 100&nbsp;mm.</span></button>
+      <button type="button" data-parte="ombro" aria-expanded="false"><b>Ombro</b><span>Um único servo de 150&nbsp;kgf·cm move a junta mais exigida. Com dois motores no mesmo eixo, qualquer diferença entre eles força as peças.</span></button>
+      <button type="button" data-parte="suspensao" aria-expanded="false"><b>Suspensão</b><span>Cada roda tem braço, mola e amortecedor próprios. Na simulação, com o braço dobrado, o robô sobe um degrau de 45&nbsp;mm.</span></button>
+      <button type="button" data-parte="eletronica" aria-expanded="false"><b>Eletrônica</b><span>Um ESP32 cria o próprio Wi-Fi e mostra o controle no celular. O botão vermelho corta só as rodas, para o braço não cair.</span></button>
+      <button type="button" data-parte="forca" aria-expanded="false"><b>Alcance e carga</b><span>300&nbsp;g com o braço todo esticado, 500&nbsp;g até 24&nbsp;cm do cotovelo e 750&nbsp;g até 18&nbsp;cm. O programa não deixa passar disso.</span></button>
+    </div>
+  </div>
+
+  <div class="palco" id="palco">
+    <canvas id="cv" aria-label="Modelo 3D do robô. Arraste para girar."></canvas>
+    <p id="espera">Carregando o modelo 3D…</p>
+    <div class="zoom"><button type="button" id="mais" aria-label="Aproximar">+</button><button type="button" id="menos" aria-label="Afastar">−</button><button type="button" id="inteiro" aria-label="Ver o robô inteiro">Inteiro</button></div>
+    <button type="button" id="abreTudo" class="desmonta" aria-pressed="false">Desmontar</button>
+  </div>
+
+  <div class="mexe">
+    <div class="poses" id="poses" role="group" aria-label="Posições do braço"><button type="button" data-pose="guardar">Guardar</button><button type="button" data-pose="pegar">Pegar do chão</button><button type="button" data-pose="empe">Pegar em pé</button><button type="button" data-pose="alcancar">Alcançar</button></div>
+    <div class="juntas" id="juntas"></div>
+    <p id="limite" role="status"></p>
+  </div>
+</section>
+
+<section class="pilote">
+  <a class="foto" href="simulador/" tabindex="-1" aria-hidden="true"><img src="img/simulador.jpg" width="1200" height="630" alt=""></a>
+  <div>
+    <h2>Pilote com o celular na mão</h2>
+    <p>O circuito tem cascalho, lombadas, buracos e rampa. O desafio é levar quatro objetos até o palete sem tombar o robô.</p>
+    <ol>
+      <li>Abra o simulador no computador.</li>
+      <li>Aponte a câmera do celular para o código que aparece na tela.</li>
+      <li>O celular vira o controle e a pista fica no computador.</li>
+    </ol>
+    <p>Sem computador por perto, tudo funciona só no celular. No computador também dá para usar o teclado.</p>
+    <p class="acoes"><a class="bt cheio" href="simulador/">Abrir o simulador</a></p>
+  </div>
+</section>
+
+<section class="dados">
+  <div>
+    <h2>Em números</h2>
+    <dl>
+      <div><dt>Peso</dt><dd>cerca de 5,4 kg</dd></div>
+      <div><dt>Juntas do braço</dt><dd>6, com um motor em cada</dd></div>
+      <div><dt>Velocidade</dt><dd>até 1,9 km/h</dd></div>
+      <div><dt>Bateria</dt><dd>LiPo de 3 células</dd></div>
+      <div><dt>Plástico impresso</dt><dd>cerca de 1,7 kg de PETG</dd></div>
+      <div><dt>Placa de controle</dt><dd>96 × 53 mm, duas camadas</dd></div>
+    </dl>
+    <p class="nota">Projeto digital: os valores vêm de cálculo e simulação. Esta versão ainda não foi montada.</p>
+  </div>
+  <figure><img src="img/placa.webp" width="1200" height="768" loading="lazy" alt="Placa de controle vista em 3D, com o ESP32 no centro e conectores nas bordas"><figcaption>Placa de controle do robô, desenhada no KiCad</figcaption></figure>
+</section>
+
+<section class="arquivos" id="arquivos">
+  <h2>Arquivos do projeto</h2>
+  <ul>
+    <li><a href="arquivos/braco_movel.step" download>Modelo 3D completo</a><span>STEP, 5,5 MB. Abre no Fusion, Onshape e FreeCAD.</span></li>
+    <li><a href="arquivos/placa_controle_kicad.zip" download>Placa de controle</a><span>KiCad 7, 1,7 MB, com os arquivos de fabricação.</span></li>
+    <li><a href="arquivos/esquema_placa_controle.pdf">Esquema elétrico</a><span>PDF</span></li>
+    <li><a href="arquivos/diagrama_de_ligacao.pdf">Diagrama de ligação</a><span>PDF, com fusíveis, relés e bateria.</span></li>
+    <li><a href="arquivos/programa_esp32.zip" download>Programa do ESP32</a><span>Arduino, com o app de controle dentro.</span></li>
+  </ul>
+  <p class="nota">A placa e o programa ainda não foram testados em peças reais. Confira as ligações antes de montar.</p>
+</section>
+</main>
+
+<footer><p>Evolução do <a href="https://doi.org/10.5281/zenodo.10171749">braço robótico com luva inercial</a>, projeto em equipe apresentado no XV SEB, em 2023.</p><p><a href="https://renato-santana-filho.github.io/">Ver outros projetos</a></p></footer>
+<script type="module" src="modelo.js"></script>
+</body>
+</html>
