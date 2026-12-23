@@ -106,3 +106,5 @@ body[data-modo=controle] #poses button{min-height:52px}body[data-modo=controle] 
 @media (max-width:360px){#placar{gap:10px;padding:6px 10px}#placar b{font-size:17px}#topo{gap:6px}#topo button{padding:4px 7px;font-size:14px}}
 @media (max-width:460px){body[data-modo=toque] #topo{top:74px;flex-direction:column}}
 @media (prefers-reduced-motion:reduce){#aviso{transition:none}}
+
+.embutido .bt{display:none}@media (max-height:460px){.embutido #parear{left:auto!important;width:300px!important;padding:8px 12px 8px 8px;font-size:14px}.embutido #qr{width:92px;height:92px}.embutido .cod{font-size:17px}}

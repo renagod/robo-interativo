@@ -2,7 +2,7 @@
 
 Braço de seis juntas sobre quatro rodas com suspensão, para andar em asfalto, cascalho e terreno esburacado e pegar objetos pelo caminho.
 
-- **Página do projeto, com o modelo 3D interativo:** https://renagod.github.io/robo-interativo/
+- **Página do projeto, com 17 quadros interativos:** https://renagod.github.io/robo-interativo/
 - **Simulador:** https://renagod.github.io/robo-interativo/simulador/
 
 ![Robô pegando um objeto no simulador](img/simulador.jpg)
@@ -17,13 +17,17 @@ Também funciona só no celular, ou só no computador com o teclado.
 
 A ligação entre os aparelhos é direta (WebRTC). O serviço público do [PeerJS](https://peerjs.com) é usado só para um aparelho encontrar o outro.
 
-## Pastas
+## O que há aqui
 
 | Pasta | Conteúdo |
 | --- | --- |
-| `simulador/` | Circuito 3D, física do robô, regras do braço e controles |
-| `arquivos/` | Modelo 3D (STEP), placa de controle (KiCad), esquema, diagrama de ligação e programa do ESP32 |
-| `lib/` | Bibliotecas de terceiros, com as licenças em `LICENCAS.txt` |
+| [`mecanica/`](mecanica) | Modelo 3D completo em STEP e as escolhas do projeto |
+| [`eletronica/`](eletronica) | Placa de controle no KiCad, esquema e diagrama de ligação |
+| [`programa/`](programa) | Programa do ESP32, app do celular e testes automáticos |
+| [`simulacoes/`](simulacoes) | Tombamento, degrau e resistência das peças |
+| [`simulador/`](simulador) | Circuito 3D para pilotar com o celular ou o teclado |
+| [`site/`](site) | Página do projeto. Textos e quadros ficam em `dados.js` |
+| `lib/`, `img/` | Bibliotecas de terceiros, com as licenças em `LICENCAS.txt`, e imagens |
 
 O site é estático e não precisa de compilação. Para abrir no computador, rode `python -m http.server` na pasta e acesse http://localhost:8000.
 

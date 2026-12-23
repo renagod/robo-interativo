@@ -1,0 +1,34 @@
+PLACA DE CONTROLE - BRACO ROBOTICO MOVEL (v2, 23/12/2026)
+
+placa_controle.kicad_pro   projeto do KiCad 7 (abra este)
+placa_controle.kicad_sch   esquema
+placa_controle.kicad_pcb   placa, 96 x 53 mm, 2 camadas
+placa_controle.step        placa em 3D, para o CAD
+gerber/                    arquivos de fabricacao e furacao (compacte a pasta e envie ao fabricante)
+diagrama_de_ligacao.pdf    como ligar tudo no robo
+lista_de_componentes.csv   componentes
+posicoes.csv               posicoes para montagem automatica
+
+PINOS DO ESP32
+36 tensao da bateria      39 botao de parada        34/35 encoder frente direita
+32/33 encoder frente esq. 23/19 encoder tras dir.   18/17 encoder tras esquerda
+25/26 motores direitos    27/14 motores esquerdos   13 libera os drivers
+21/22 I2C (SDA/SCL)       16 libera os servos       4 liga o rele das rodas
+5/2 sonar (TRIG/ECHO)     15 LED de estado
+Servos (PCA9685): 0 base, 1 ombro, 2 cotovelo, 3 punho, 4 giro, 5 garra, 6 reserva
+
+ENERGIA
+J12 recebe 6 V do conversor e alimenta base, cotovelo, punho, giro e garra.
+O servo do ombro NAO usa os 6 V: recebe 12 V do rele do braco, com fusivel de 10 A. Em J6 vao so o sinal e o GND.
+J4: pinos 1 e 2 = bobina do rele das rodas; pino 3 e GND = bobina do rele do braco.
+O botao vermelho corta so as rodas. O braco continua com energia e fica parado.
+
+ANTES DE FABRICAR OU LIGAR
+- Projeto ainda nao montado nem testado: peca a revisao de alguem com experiencia em eletronica.
+- Confira a ordem dos 8 pinos no seu modulo BTS7960 e a polaridade do conector XT60.
+- A alimentacao em J1 precisa de um fusivel em linha de 3 A, perto da bateria.
+- Nao ligue o cabo USB do ESP32 com a bateria ligada.
+- O ESP32 usa soquetes baixos, de 5 mm.
+- Confirme no manual do servo do ombro se ele aceita sinal de 3,3 V.
+- Desligue a chave geral so com o braco dobrado nos batentes: sem energia, ele cai.
+- Carregue a LiPo fora do robo, com carregador balanceador.

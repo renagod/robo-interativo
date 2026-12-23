@@ -4,97 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Braço robótico móvel · Renato Souza Santana Filho</title>
-<meta name="description" content="Braço de seis juntas sobre quatro rodas com suspensão. Gire o modelo 3D, mova as juntas e pilote o robô num circuito usando o celular como controle.">
+<meta name="description" content="Braço de seis juntas sobre quatro rodas com suspensão: modelo 3D interativo, testes, eletrônica, app e um simulador que se pilota pelo celular.">
+<meta name="theme-color" content="#F2EEE5">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://renagod.github.io/robo-interativo/">
 <meta property="og:title" content="Braço robótico móvel">
 <meta property="og:description" content="Modelo 3D interativo e simulador que se pilota pelo celular.">
 <meta property="og:image" content="https://renagod.github.io/robo-interativo/img/simulador.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#F2EEE5">
-<script>try{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}catch{}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316181D'/%3E%3Cg fill='none' stroke='%23FF5A1F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='24' r='3'/%3E%3Ccircle cx='22' cy='24' r='3'/%3E%3Cpath d='M12 24h7M14 20l-1-9 9-3M22 8l5-2M22 8l5 3'/%3E%3C/g%3E%3C/svg%3E">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/estilo.css">
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
 </head>
 <body>
-<header class="topo"><a href="https://renato-santana-filho.github.io/">Renato Souza Santana Filho</a><a class="pilula" href="simulador/">Pilotar</a></header>
-
-<main>
-<section class="abre">
-  <div class="fala">
-    <h1>Braço robótico móvel</h1>
-    <p class="lead">Um braço de seis juntas sobre quatro rodas com suspensão. Foi projetado para andar no asfalto, no cascalho e em terreno esburacado, e pegar objetos pelo caminho.</p>
-    <p class="acoes"><a class="bt cheio" href="simulador/">Pilotar no simulador</a><a class="bt" href="#arquivos">Baixar os arquivos</a></p>
-    <div class="partes" id="partes" role="group" aria-label="Partes do robô">
-      <button type="button" data-parte="garra" aria-expanded="false"><b>Garra</b><span>Dois dedos que fecham sempre paralelos, com um servo só e borracha nas pontas. Abre cerca de 100&nbsp;mm.</span></button>
-      <button type="button" data-parte="ombro" aria-expanded="false"><b>Ombro</b><span>Um único servo de 150&nbsp;kgf·cm move a junta mais exigida. Com dois motores no mesmo eixo, qualquer diferença entre eles força as peças.</span></button>
-      <button type="button" data-parte="suspensao" aria-expanded="false"><b>Suspensão</b><span>Cada roda tem braço, mola e amortecedor próprios. Na simulação, com o braço dobrado, o robô sobe um degrau de 45&nbsp;mm.</span></button>
-      <button type="button" data-parte="eletronica" aria-expanded="false"><b>Eletrônica</b><span>Um ESP32 cria o próprio Wi-Fi e mostra o controle no celular. O botão vermelho corta só as rodas, para o braço não cair.</span></button>
-      <button type="button" data-parte="forca" aria-expanded="false"><b>Alcance e carga</b><span>300&nbsp;g com o braço todo esticado, 500&nbsp;g até 24&nbsp;cm do cotovelo e 750&nbsp;g até 18&nbsp;cm. O programa não deixa passar disso.</span></button>
+<div class="app" id="app">
+  <header class="top">
+    <a class="brand" href="#modelo" data-home>
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="9" cy="24" r="3"/><circle cx="22" cy="24" r="3"/><path d="M12 24h7M14 20l-1-9 9-3M22 8l5-2M22 8l5 3"/></svg></span>
+      <span class="brand-text"><b data-i="nome"></b><small><span class="r-full" data-i="papel"></span><span class="r-short" data-i="papelCurto"></span></small></span>
+    </a>
+    <div class="top-actions">
+      <a class="pill pilotar" href="simulador/"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span data-i="pilotar"></span></a>
+      <button type="button" class="pill" id="btnSearch" title="Ctrl+K"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span data-i="search"></span><kbd>Ctrl K</kbd></button>
+      <button type="button" class="pill" id="btnPlay" title="P"><svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg><svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span data-i="present"></span></button>
+      <button type="button" class="pill icon-only" id="btnTheme" title="Tema"><svg viewBox="0 0 24 24" class="i-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg viewBox="0 0 24 24" class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
+      <button type="button" class="pill lang" id="btnLang" title="L" aria-label="Português / English"><span>PT</span><span>EN</span></button>
     </div>
-  </div>
-
-  <div class="palco" id="palco">
-    <canvas id="cv" aria-label="Modelo 3D do robô. Arraste para girar."></canvas>
-    <p id="espera">Carregando o modelo 3D…</p>
-    <div class="zoom"><button type="button" id="mais" aria-label="Aproximar">+</button><button type="button" id="menos" aria-label="Afastar">−</button><button type="button" id="inteiro" aria-label="Ver o robô inteiro">Inteiro</button></div>
-    <button type="button" id="abreTudo" class="desmonta" aria-pressed="false">Desmontar</button>
-  </div>
-
-  <div class="mexe">
-    <div class="poses" id="poses" role="group" aria-label="Posições do braço"><button type="button" data-pose="guardar">Guardar</button><button type="button" data-pose="pegar">Pegar do chão</button><button type="button" data-pose="empe">Pegar em pé</button><button type="button" data-pose="alcancar">Alcançar</button></div>
-    <div class="juntas" id="juntas"></div>
-    <p id="limite" role="status"></p>
-  </div>
-</section>
-
-<section class="pilote">
-  <a class="foto" href="simulador/" tabindex="-1" aria-hidden="true"><img src="img/simulador.jpg" width="1200" height="630" alt=""></a>
-  <div>
-    <h2>Pilote com o celular na mão</h2>
-    <p>O circuito tem cascalho, lombadas, buracos e rampa. O desafio é levar quatro objetos até o palete sem tombar o robô.</p>
-    <ol>
-      <li>Abra o simulador no computador.</li>
-      <li>Aponte a câmera do celular para o código que aparece na tela.</li>
-      <li>O celular vira o controle e a pista fica no computador.</li>
-    </ol>
-    <p>Sem computador por perto, tudo funciona só no celular. No computador também dá para usar o teclado.</p>
-    <p class="acoes"><a class="bt cheio" href="simulador/">Abrir o simulador</a></p>
-  </div>
-</section>
-
-<section class="dados">
-  <div>
-    <h2>Em números</h2>
-    <dl>
-      <div><dt>Peso</dt><dd>cerca de 5,4 kg</dd></div>
-      <div><dt>Juntas do braço</dt><dd>6, com um motor em cada</dd></div>
-      <div><dt>Velocidade</dt><dd>até 1,9 km/h</dd></div>
-      <div><dt>Bateria</dt><dd>LiPo de 3 células</dd></div>
-      <div><dt>Plástico impresso</dt><dd>cerca de 1,7 kg de PETG</dd></div>
-      <div><dt>Placa de controle</dt><dd>96 × 53 mm, duas camadas</dd></div>
-    </dl>
-    <p class="nota">Projeto digital: os valores vêm de cálculo e simulação. Esta versão ainda não foi montada.</p>
-  </div>
-  <figure><img src="img/placa.webp" width="1200" height="768" loading="lazy" alt="Placa de controle vista em 3D, com o ESP32 no centro e conectores nas bordas"><figcaption>Placa de controle do robô, desenhada no KiCad</figcaption></figure>
-</section>
-
-<section class="arquivos" id="arquivos">
-  <h2>Arquivos do projeto</h2>
-  <ul>
-    <li><a href="arquivos/braco_movel.step" download>Modelo 3D completo</a><span>STEP, 5,5 MB. Abre no Fusion, Onshape e FreeCAD.</span></li>
-    <li><a href="arquivos/placa_controle_kicad.zip" download>Placa de controle</a><span>KiCad 7, 1,7 MB, com os arquivos de fabricação.</span></li>
-    <li><a href="arquivos/esquema_placa_controle.pdf">Esquema elétrico</a><span>PDF</span></li>
-    <li><a href="arquivos/diagrama_de_ligacao.pdf">Diagrama de ligação</a><span>PDF, com fusíveis, relés e bateria.</span></li>
-    <li><a href="arquivos/programa_esp32.zip" download>Programa do ESP32</a><span>Arduino, com o app de controle dentro.</span></li>
-  </ul>
-  <p class="nota">A placa e o programa ainda não foram testados em peças reais. Confira as ligações antes de montar.</p>
-</section>
-</main>
-
-<footer><p>Evolução do <a href="https://doi.org/10.5281/zenodo.10171749">braço robótico com luva inercial</a>, projeto em equipe apresentado no XV SEB, em 2023.</p><p><a href="https://renato-santana-filho.github.io/">Ver outros projetos</a></p></footer>
-<script type="module" src="modelo.js"></script>
+  </header>
+  <aside class="card profile" id="profile">
+    <p class="bio" data-i="bio"></p>
+    <div class="links" id="links"></div>
+    <div class="stats" id="stats"></div>
+    <h3 class="eyebrow" data-i="trajectory"></h3>
+    <ol class="timeline" id="timeline"></ol>
+    <h3 class="eyebrow"><span data-i="tools"></span> <em data-i="toolsHint"></em></h3>
+    <div class="skills" id="skills"></div>
+    <button class="more-btn" id="moreBtn" type="button"><span data-i="more"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  </aside>
+  <main class="card stage-card" id="stageCard">
+    <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="stage-head">
+      <span class="stage-idx mono" id="stageIdx"></span>
+      <h1 class="stage-title" id="stageTitle"></h1>
+      <div class="stage-nav">
+        <button type="button" class="ibtn" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+        <button type="button" class="ibtn" id="next" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="stage-foot"><span class="mono stage-note" id="stageNote"></span></div>
+    <div class="progress" id="progress"><i></i></div>
+  </main>
+  <section class="card sheet" id="sheet" aria-live="polite"></section>
+  <nav class="rail card" id="rail">
+    <div class="rail-head"><div class="tabs" id="tabs" role="tablist"></div><div class="filter-bar" id="filterBar" hidden></div></div>
+    <div class="thumbs" id="thumbs"></div>
+  </nav>
+</div>
+<div class="palette" id="palette" hidden><div class="palette-box"><input id="paletteInput" autocomplete="off" spellcheck="false" aria-label="Buscar"><ul id="paletteList"></ul><p class="palette-help mono" data-i="help"></p></div></div>
+<script type="module" src="site/app.js"></script>
 </body>
 </html>

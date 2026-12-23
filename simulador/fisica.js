@@ -28,7 +28,7 @@ export class Veiculo{
    const u=(zc-cubo[2])/Math.max(.3,cima[2]);
    if(u<CUR[0]){w.u+=(CUR[0]-w.u)*.033;w.ant=w.u;w.om+=lim((this.alvo[lado]*GIRO_MAX-w.om)*1.2,-TORQUE,TORQUE)/RODA_I*DT;w.ang+=w.om*DT;return}
    const du=(u-w.ant)/DT;w.ant=u;w.u=u;w.ar=false;let f=M_*G/4+K*u+C*lim(du,-1.2,1.2);if(u>CUR[1])f+=(u-CUR[1])*16000;f=lim(f,0,260);
-   const nz=Math.max(.34,Math.sqrt(r*r-sc*sc)/r),nh=-sc/r,N=f/nz;w.N=N;const p=[cubo[0]+fx*sc,cubo[1]+fy*sc,zc-Math.sqrt(r*r-sc*sc)];
+   const nz=Math.max(.34,Math.sqrt(r*r-sc*sc)/r),nh=-sc/r,N=f/nz;w.N=N;const la=-.026*Math.tanh(m[2][1]*22),p=[cubo[0]+fx*sc-fy*la,cubo[1]+fy*sc+fx*la,zc-Math.sqrt(r*r-sc*sc)];   // pneu de 56 mm: inclinado, o apoio vai para a borda de baixo
    const t=[fx*nz,fy*nz,-nh],l=[-fy,fx,0],v=velo(p),mu=atrito(p[0],p[1]),es=w.om*r-dt3(v,t),el=-dt3(v,l);let a=165*es,b=165*el;const h=Math.hypot(a,b),mx=mu*N;if(h>mx){a*=mx/h;b*=mx/h}
    forca(p,[t[0]*a+l[0]*b+fx*nh*N,t[1]*a+l[1]*b+fy*nh*N,f+t[2]*a]);
    const quer=this.alvo[lado]*GIRO_MAX;w.om+=(lim((quer-w.om)*1.2,-TORQUE,TORQUE)-a*r)/RODA_I*DT;w.ang+=w.om*DT});

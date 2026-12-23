@@ -4,7 +4,7 @@ import * as C from 'cannon-es';
 import{circuito,robo,COR}from'./cena.js';
 import{Veiculo}from'./fisica.js';
 import{LARGADA,PALETE,CERCA,progresso,apoio,chao}from'./pista.js';
-import{N,LIM,VEL,POSES,CARGAS,ALTO,R,lim,fk,mao,abre,fecha,folga,alcance,ik,caminho}from'./regras.js';
+import{N,LIM,VEL,POSES,CARGAS,ALTO,R,lim,centro,fk,mao,abre,fecha,folga,alcance,ik,caminho}from'./regras.js';
 export const PARADO={dx:0,dy:0,bx:0,by:0,al:0,ga:0,inc:0,gi:0,rit:1,aju:1,par:0,pose:['',0],cam:0,rec:0};
 const AV=['','O braço encostaria em alguma coisa.'], FORCA=[.45,.7,1], MASSAS=[['braco',.196,.08,0,0],['ante',.187,0,.05,0],['punho',.123,0,0,.03],['mao',.274,0,0,.128]];
 export async function cria(cv,avisa){
@@ -73,7 +73,7 @@ export async function cria(cv,avisa){
   const tipX=Math.abs(fk(j).x),teto=tipX>340?.45:(ctl.by||ctl.al||rota)?.6:1,mx=FORCA[ctl.rit]*teto,y=on?ctl.dy:0,x=on?ctl.dx:0,q=Math.max(1,Math.abs(y)+Math.abs(x)*.7);[(y+x*.7)/q*mx,(y-x*.7)/q*mx].forEach((a,i)=>{const s=(Math.abs(a)<Math.abs(mot[i])?4:2.2)*dt;mot[i]=on?mot[i]+lim(a-mot[i],-s,s):0});
   const deitado=c.inclina()>55;c.alvo=[mot[0],mot[1]];if(on&&!deitado){moveBraco(dt);ajuda(dt)}
   // centro de massa com o braço na posição atual e o objeto na garra
-  {const a=j.ombro*R,b=a+j.cotovelo*R,d=b+j.punho*R,e=[.165*Math.cos(a),.253+.165*Math.sin(a)],w=[e[0]+.106*Math.cos(b),e[1]+.106*Math.sin(b)];let X=0,Z=0,m=0;const so=(k,x,z)=>{X+=k*x;Z+=k*z;m+=k};so(.196,.08*Math.cos(a),.253+.08*Math.sin(a));so(.187,e[0]+.05*Math.cos(b),e[1]+.05*Math.sin(b));so(.123,w[0]+.03*Math.cos(d),w[1]+.03*Math.sin(d));so(.274,w[0]+.128*Math.cos(d),w[1]+.128*Math.sin(d));if(preso){const s=mao(j.garra)/1000-.039;so(preso.massa,w[0]+s*Math.cos(d),w[1]+s*Math.sin(d))}const mb=4.655,t=mb+m,yb=-j.base*R;c.massaEm([X*Math.cos(yb)/t,X*Math.sin(yb)/t,(mb*.108+Z)/t],t)}
+  c.massaEm(...centro(j,preso?.massa));
   {const a=-j.base*R,g=fk(j),f=g.f*R,ab=(28+52*Math.sin(j.garra*R))*Math.cos(j.giro*R),cs=Math.cos(a),sn=Math.sin(a),pt=(r,l,b,e=0)=>{const x=g.wx+r*Math.cos(f)+e,z=g.wz+r*Math.sin(f);return[(x*cs-l*sn)/1000,(x*sn+l*cs)/1000,z/1000,b]},m=mao(j.garra);c.extra=j.ombro>150?[]:[pt(m,ab,.013),pt(m,-ab,.013),pt(m-50,0,.013)];if(preso){const w=(preso.a||preso.m[0])*1000;c.extra.push(pt(m-39,0,preso.baixo,w),pt(m-39,w,preso.baixo),pt(m-39,-w,preso.baixo))}}
   c.batida=0;c.anda(dt);if(c.batida&&Math.abs(c.velocidade())>.05)avisa('batida');
   rb.pose(c,j);rb.raiz.updateMatrixWorld(true);garra();

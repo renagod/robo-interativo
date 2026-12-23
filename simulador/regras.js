@@ -25,3 +25,7 @@ export const ik=(x,z,f,garra)=>{const m=mao(garra),wx=x-m*Math.cos(f*R),wz=z-m*M
 export const caminho=(j,p,comObjeto)=>{const junta=(p,g)=>({...j,ombro:p[0],cotovelo:p[1],punho:p[2],...g}),g={giro:p[3]};if(p[4]!=null&&!comObjeto)g.garra=p[4];const q=junta(p,g);
  let livre=true;for(let i=1;i<=24&&livre;i++){const k={};for(const n of N)k[n]=j[n]+(q[n]-j[n])*i/24;livre=folga(k)>=5}if(livre)return[q];
  const r=[];if(j.ombro>120)r.push(junta(INCLINADO));if(p[0]<150||j.ombro<=120)r.push(junta(ALTO,{giro:0}));if(p[0]>150)r.push(junta(INCLINADO,{giro:0}));return[...r,q]};
+// Centro de massa do robô inteiro (metros) e massa total (kg), com o braço na posição j e um objeto na garra
+export const centro=(j,objeto=0)=>{const a=j.ombro*R,b=a+j.cotovelo*R,d=b+j.punho*R,ex=.165*Math.cos(a),ez=.253+.165*Math.sin(a),wx=ex+.106*Math.cos(b),wz=ez+.106*Math.sin(b),s=mao(j.garra)/1000-.039;
+ let X=0,Z=4.655*.108,t=4.655;for(const[k,x,z]of[[.196,.08*Math.cos(a),.253+.08*Math.sin(a)],[.187,ex+.05*Math.cos(b),ez+.05*Math.sin(b)],[.123,wx+.03*Math.cos(d),wz+.03*Math.sin(d)],[.274,wx+.128*Math.cos(d),wz+.128*Math.sin(d)],[objeto,wx+s*Math.cos(d),wz+s*Math.sin(d)]]){X+=k*x;Z+=k*z;t+=k}
+ const y=-j.base*R;return[[X*Math.cos(y)/t,X*Math.sin(y)/t,Z/t],t]};

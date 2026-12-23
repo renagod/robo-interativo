@@ -68,6 +68,7 @@ $('#bSai').onclick=()=>{solta();sala?.sai?.();sala=null;codigo='';$('#fCod').hid
 const mostraCodigo=c=>{const t=$('#parTxt'),q=$('#qr');if(!c){q.hidden=true;t.textContent='A ligação com o celular não abriu agora. Tentando de novo…';return}
  const u=location.origin+location.pathname+'#'+c,r=qrcode(0,'M');r.addData(u);r.make();q.innerHTML=r.createSvgTag({cellSize:4,margin:6,scalable:true});q.hidden=false;t.innerHTML='<strong>Pilote pelo celular.</strong> Aponte a câmera do celular para o código. Ele vira o controle. ';const b=document.createElement('span');b.className='cod';b.textContent=c;t.append(b);texto=t.innerHTML};
 let texto='';
+if(self!==top)document.body.classList.add('embutido');   // dentro do quadro da página do projeto
 muda(modo);
 if(codigo.length===5&&(toque||new URLSearchParams(location.search).has('controle')))vira();
 else{abre();if(!toque){sala=hospeda(mostraCodigo);sala.presence({k:'tela'});sala.onPeers(e=>chegou(e.peers))}}
