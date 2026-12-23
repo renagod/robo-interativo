@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Braço robótico móvel · Renato Souza Santana Filho</title>
 <meta name="description" content="Braço de seis juntas sobre quatro rodas com suspensão: modelo 3D interativo, testes, eletrônica, app e um simulador que se pilota pelo celular.">
-<meta name="theme-color" content="#F2EEE5">
+<meta name="theme-color" content="#EFF0F2">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://renagod.github.io/robo-interativo/">
 <meta property="og:title" content="Braço robótico móvel">
@@ -15,9 +15,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2316181D'/%3E%3Cg fill='none' stroke='%23FF5A1F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='24' r='3'/%3E%3Ccircle cx='22' cy='24' r='3'/%3E%3Cpath d='M12 24h7M14 20l-1-9 9-3M22 8l5-2M22 8l5 3'/%3E%3C/g%3E%3C/svg%3E">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site/estilo.css?v=12231720">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","./site/dados.js":"./site/dados.js?v=12231720","./site/palcos.js":"./site/palcos.js?v=12231720","./site/motor.js":"./site/motor.js?v=12231720","./simulador/cena.js":"./simulador/cena.js?v=12231720","./simulador/fisica.js":"./simulador/fisica.js?v=12231720","./simulador/pista.js":"./simulador/pista.js?v=12231720","./simulador/regras.js":"./simulador/regras.js?v=12231720","./simulador/robo.js":"./simulador/robo.js?v=12231720"}}</script>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@72..100,450..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site/estilo.css?v=12231830">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","./site/dados.js":"./site/dados.js?v=12231830","./site/palcos.js":"./site/palcos.js?v=12231830","./site/motor.js":"./site/motor.js?v=12231830","./simulador/cena.js":"./simulador/cena.js?v=12231830","./simulador/fisica.js":"./simulador/fisica.js?v=12231830","./simulador/pista.js":"./simulador/pista.js?v=12231830","./simulador/regras.js":"./simulador/regras.js?v=12231830","./simulador/robo.js":"./simulador/robo.js?v=12231830"}}</script>
 </head>
 <body>
 <div class="app" id="app">
@@ -34,7 +34,7 @@
       <button type="button" class="pill lang" id="btnLang" title="L" aria-label="Português / English"><span>PT</span><span>EN</span></button>
     </div>
   </header>
-  <aside class="card profile" id="profile">
+  <aside class="profile" id="profile">
     <p class="bio" data-i="bio"></p>
     <div class="links" id="links"></div>
     <div class="stats" id="stats"></div>
@@ -44,27 +44,26 @@
     <div class="skills" id="skills"></div>
     <button class="more-btn" id="moreBtn" type="button"><span data-i="more"></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
   </aside>
-  <main class="card stage-card" id="stageCard">
-    <div class="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <main class="stage-card" id="stageCard" data-tom="amarelo">
+    <div class="campo" data-tom="amarelo"></div>
     <div class="stage-head">
-      <span class="stage-idx mono" id="stageIdx"></span>
       <h1 class="stage-title" id="stageTitle"></h1>
+      <span class="stage-note" id="stageNote"></span>
+    </div>
       <div class="stage-nav">
+        <span class="stage-idx" id="stageIdx"></span>
         <button type="button" class="ibtn" id="prev" aria-label="Anterior"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
         <button type="button" class="ibtn" id="next" aria-label="Próximo"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
       </div>
-    </div>
     <div class="stage" id="stage"></div>
-    <div class="stage-foot"><span class="mono stage-note" id="stageNote"></span></div>
-    <div class="progress" id="progress"><i></i></div>
   </main>
-  <section class="card sheet" id="sheet" aria-live="polite"></section>
-  <nav class="rail card" id="rail">
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+  <nav class="rail" id="rail">
     <div class="rail-head"><div class="tabs" id="tabs" role="tablist"></div><div class="filter-bar" id="filterBar" hidden></div></div>
     <div class="thumbs" id="thumbs"></div>
   </nav>
 </div>
-<div class="palette" id="palette" hidden><div class="palette-box"><input id="paletteInput" autocomplete="off" spellcheck="false" aria-label="Buscar"><ul id="paletteList"></ul><p class="palette-help mono" data-i="help"></p></div></div>
-<script type="module" src="site/app.js?v=12231720"></script>
+<div class="palette" id="palette" hidden><div class="palette-box"><input id="paletteInput" autocomplete="off" spellcheck="false" aria-label="Buscar"><ul id="paletteList"></ul><p class="palette-help" data-i="help"></p></div></div>
+<script type="module" src="site/app.js?v=12231830"></script>
 </body>
 </html>
