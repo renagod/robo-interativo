@@ -17,7 +17,7 @@ O controle é compartilhado: a pessoa dirige e decide, e o robô cuida dos movim
 
 Também funciona só no celular, ou só no computador.
 
-No circuito, o robô sente o que encosta: empurra e é freado pelos objetos, bate nos pneus e no portal, e volta sozinho às rodas se tombar. Cada chão tem aderência, som e marcas próprias. O tempo das quatro entregas fica registrado; cada cone derrubado soma 2 segundos. Texturas, céu e sons são gerados por código, sem arquivos externos.
+No circuito, o robô sente o que encosta: empurra e é freado pelos objetos, bate nos pneus e no portal, e volta sozinho às rodas se tombar. Cada chão tem aderência, som e marcas próprias. O tempo das quatro entregas fica registrado; cada cone derrubado soma 2 segundos. As texturas ficam prontas em `simulador/texturas/`, junto com os programas que as geram (`gera.js` e `chao.js`); céu e sons são feitos na hora.
 
 A ligação entre os aparelhos é direta (WebRTC). O serviço público do [PeerJS](https://peerjs.com) é usado só para um aparelho encontrar o outro.
 

@@ -2,7 +2,7 @@
 import * as T from 'three';
 import * as C from 'cannon-es';
 import{circuito,robo,COR,ambiente,revela}from'./cena.js';
-import{contato,tela,sorteio}from'./materiais.js';
+import{contato,tela,sorteio,texturasProntas}from'./materiais.js';
 import{solo,corpos}from'./colisao.js';
 import{efeitos}from'./efeitos.js';
 import{som}from'./som.js';
@@ -14,8 +14,10 @@ const AV=['','O braço encostaria em alguma coisa.'], MASSAS=[['braco',.196,.08,
 export async function cria(cv,avisa){
  const r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
  revela(r);const cena=new T.Scene,fraco=matchMedia('(pointer:coarse)').matches,calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
- await Promise.race([document.fonts?.load('700 40px Saira')??0,new Promise(f=>setTimeout(f,1200))]).catch(()=>{});
- const amb=ambiente(cena,r,{lado:2.1,mapa:fraco?1536:2048}),pista=circuito(fraco);cena.add(pista);const rb=await robo(true);cena.add(rb.raiz);const cam=new T.PerspectiveCamera(48,1,.03,90),ef=efeitos(cena),sm=som();
+ // texturas, letra e robô chegam juntos; entre uma etapa e outra a barra tem tempo de aparecer
+ const etapa=async v=>{avisa('carga',v);await new Promise(f=>setTimeout(f,20))};await etapa(.35);const chega=robo(true);
+ await Promise.race([document.fonts?.load('700 40px Saira')??0,new Promise(f=>setTimeout(f,900))]).catch(()=>{});await etapa(.55);
+ const amb=ambiente(cena,r,{lado:2.1,mapa:fraco?1536:2048}),pista=circuito(fraco);cena.add(pista);await etapa(.75);const rb=await chega;await texturasProntas();cena.add(rb.raiz);const cam=new T.PerspectiveCamera(48,1,.03,90),ef=efeitos(cena),sm=som();
  // ---------- objetos soltos
  const W=new C.World({gravity:new C.Vec3(0,0,-9.82)});W.allowSleep=true;W.solver.iterations=12;const mc=new C.Material('chao'),mo=new C.Material('obj'),mr=new C.Material('robo');const mb=new C.Material('bola');for(const[a,b,f,q]of[[mc,mo,.55,.18],[mr,mo,.28,.05],[mo,mo,.4,.15],[mc,mb,.6,.42],[mr,mb,.10,.25],[mo,mb,.4,.35]])W.addContactMaterial(new C.ContactMaterial(a,b,{friction:f,restitution:q}));
  solo(W,mc);const casca=corpos(W,mr,rb),palma=casca.lista.find(b=>b.nome==='palma'),V=(x,y,z)=>new C.Vec3(x,y,z);
@@ -156,7 +158,7 @@ export async function cria(cv,avisa){
  let ant=0,vivo=true,pausado=false;const quadro=t=>{if(!vivo)return;requestAnimationFrame(quadro);if(pausado){ant=t;return}const dt=Math.min(.05,(t-ant)/1000||.016);ant=t;passo(dt);filma(dt);r.render(cena,cam);espia();
   // celular fraco: baixa a resolução em vez de engasgar
   if(qd++>40&&esc>.55){lento=lento*.95+dt*.05;if(lento>.030){esc-=.12;lento=.02;qd=0;tam();if(esc<.8&&amb.sol.shadow.mapSize.x>1024){amb.sol.shadow.mapSize.set(1024,1024);amb.sol.shadow.map?.dispose();amb.sol.shadow.map=null}if(esc<.6)r.shadowMap.enabled=false,cena.traverse(o=>o.material&&(o.material.needsUpdate=true))}}};
- tam();rb.pose(c,j);rb.raiz.updateMatrixWorld(true);requestAnimationFrame(quadro);
+ tam();rb.pose(c,j);rb.raiz.updateMatrixWorld(true);await etapa(.88);passo(1/60);filma(1/60);await Promise.race([r.compileAsync(cena,cam),new Promise(f=>setTimeout(f,4000))]).catch(()=>{});await etapa(1);requestAnimationFrame(quadro);
  return{comanda:k=>ctl=k,orbita:(a,b)=>{orb.y-=a;orb.p+=b;orb.t=3},melhor:v=>volta.melhor=v,melhorProva:v=>prova.melhor=v,som:sm,olho:e=>olho=e,para:()=>vivo=false,pausa:v=>{pausado=v;v?sm.cala():sm.volta();if(!v)qd=0},
   estado:()=>{const a=alvoAgora();return{acao:acao(),alvo:a&&{n:a.n,d:dist(a.x,a.y),a:-ang(rumoA(a.x,a.y)-c.rumo())/R},auto:!!auto,v:Math.abs(c.velocidade()),ent:entregues,volta:volta.on?volta.t:null,melhor:volta.melhor,prova:{t:prova.t,on:prova.on,fim:prova.fim},garra:Math.round(abre(j.garra)),j:N.map(k=>Math.round(j[k]*10)/10),pego:preso?.nome||null,pronto:!!pronto,peso:preso?Math.round(preso.massa*1000):0,inc:Math.round(fk(j).f),giro:Math.round(j.giro),par:ctl.par,cam:camera,guardado:Math.abs(j.ombro-180)<1&&Math.abs(j.cotovelo+112)<1}},
   _:{c,obj,cones,W,casca,ef,amb,get prova(){return prova},rb,espia,get j(){return j},set j(v){j=v},impede,passo,filma,r,cena,cam}}}

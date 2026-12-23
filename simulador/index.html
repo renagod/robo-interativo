@@ -11,8 +11,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=12232130">
-<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","cannon-es":"../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=12232130","./sala.js":"./sala.js?v=12232130","./mundo.js":"./mundo.js?v=12232130","./cena.js":"./cena.js?v=12232130","./fisica.js":"./fisica.js?v=12232130","./materiais.js":"./materiais.js?v=12232130","./colisao.js":"./colisao.js?v=12232130","./efeitos.js":"./efeitos.js?v=12232130","./som.js":"./som.js?v=12232130","./pista.js":"./pista.js?v=12232130","./regras.js":"./regras.js?v=12232130","./robo.js":"./robo.js?v=12232130"}}</script>
+<link rel="stylesheet" href="estilo.css?v=12240900">
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","cannon-es":"../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=12240900","./sala.js":"./sala.js?v=12240900","./mundo.js":"./mundo.js?v=12240900","./cena.js":"./cena.js?v=12240900","./fisica.js":"./fisica.js?v=12240900","./materiais.js":"./materiais.js?v=12240900","./colisao.js":"./colisao.js?v=12240900","./efeitos.js":"./efeitos.js?v=12240900","./som.js":"./som.js?v=12240900","./pista.js":"./pista.js?v=12240900","./regras.js":"./regras.js?v=12240900","./robo.js":"./robo.js?v=12240900"}}</script>
+<!-- baixa tudo ao mesmo tempo, em vez de um arquivo descobrir o outro -->
+<link rel="modulepreload" href="../lib/three.module.min.js"><link rel="modulepreload" href="../lib/three.core.min.js"><link rel="modulepreload" href="../lib/cannon-es.js"><link rel="modulepreload" href="mundo.js?v=12240900"><link rel="modulepreload" href="cena.js?v=12240900"><link rel="modulepreload" href="materiais.js?v=12240900"><link rel="modulepreload" href="colisao.js?v=12240900"><link rel="modulepreload" href="fisica.js?v=12240900"><link rel="modulepreload" href="pista.js?v=12240900"><link rel="modulepreload" href="regras.js?v=12240900"><link rel="modulepreload" href="efeitos.js?v=12240900"><link rel="modulepreload" href="som.js?v=12240900"><link rel="modulepreload" href="robo.js?v=12240900"><link rel="preload" as="fetch" crossorigin href="texturas/asfalto.webp"><link rel="preload" as="fetch" crossorigin href="texturas/areia.webp"><link rel="preload" as="fetch" crossorigin href="texturas/concreto.webp"><link rel="preload" as="fetch" crossorigin href="texturas/veio.webp"><link rel="preload" as="image" href="texturas/chao.webp"><link rel="preload" as="image" href="texturas/chao-mascara.webp">
 </head>
 <body data-modo="toque">
 <main id="tela">
@@ -36,7 +38,7 @@
   <section id="fim" role="status" hidden><h2>Tudo entregue!</h2><p id="fTempo"></p><p id="fNota"></p><button class="bRec" type="button">Jogar de novo</button></section>
   <p id="parado" hidden>Robô parado. Aperte Espaço ou clique em Liberar.</p>
   <p id="aviso" role="status" aria-live="polite"></p>
-  <div id="carrega"><p>Montando a pista…</p></div>
+  <div id="carrega"><p>Montando a pista…</p><div class="barra"><i></i></div></div>
   <section id="pc" aria-label="Controles do computador">
     <div id="teclas">
       <p class="forte"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> dirigir</p>
@@ -85,6 +87,6 @@
 </div>
 <script src="../lib/peerjs.min.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script type="module" src="app.js?v=12232130"></script>
+<script type="module" src="app.js?v=12240900"></script>
 </body>
 </html>

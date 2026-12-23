@@ -9,6 +9,7 @@ button:active{filter:brightness(.88)}
 #tela{position:relative;flex:1;min-height:0;background:#cfd6d8;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #carrega{position:absolute;inset:0;display:grid;place-items:center;background:#cfd6d8;font-weight:600;font-size:18px;padding:24px;text-align:center}
+#carrega{align-content:center;gap:14px}#carrega .barra{width:min(260px,60vw);height:8px;border-radius:4px;background:#1f222733;overflow:hidden}#carrega i{display:block;height:100%;background:var(--tinta);border-radius:4px;transform:scaleX(.08);transform-origin:0 50%;transition:transform .35s ease-out}
 #topo{position:absolute;right:max(12px,env(safe-area-inset-right));top:12px;display:flex;gap:8px}
 #aviso{position:absolute;left:0;right:0;margin:0 auto;bottom:16px;width:fit-content;max-width:min(88%,460px);background:var(--papel);border-radius:12px;padding:10px 18px;font-weight:600;text-align:center;opacity:0;transition:opacity .18s;pointer-events:none}
 #aviso.vis{opacity:1}#aviso.forte,#recado.forte{background:var(--pare);color:#fff}#aviso.bom,#recado.bom{background:#f0b51e;color:#1f2227}

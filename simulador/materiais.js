@@ -1,23 +1,17 @@
-// Texturas feitas por código: asfalto, areia, concreto, madeira, rótulos. Nada é baixado.
+// Materiais do circuito e do robô, sombra de contato e rótulos
 import*as T from'three';
-const s01=t=>t*t*(3-2*t),lim=(v,a,b)=>Math.min(b,Math.max(a,v));
-const h2=(i,j,k=0)=>{let n=Math.imul(i,374761393)+Math.imul(j,668265263)+Math.imul(k,1442695041)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+const lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 export const sorteio=(s=7)=>()=>(s=(s*16807)%2147483647)/2147483647;
-const mod=(a,n)=>((a%n)+n)%n;
-// ruído que se repete sem emenda a cada volta (u e v de 0 a 1)
-const ruido=(u,v,p,k)=>{const x=u*p,y=v*p,i=Math.floor(x),j=Math.floor(y),a=s01(x-i),b=s01(y-j),H=(q,w)=>h2(mod(q,p),mod(w,p),k);return(H(i,j)*(1-a)+H(i+1,j)*a)*(1-b)+(H(i,j+1)*(1-a)+H(i+1,j+1)*a)*b};
-const soma=(u,v,p,n,k)=>{let r=0,a=.5,t=0;for(let i=0;i<n;i++){r+=a*ruido(u,v,p,k+i);t+=a;a*=.55;p*=2}return r/t};
-// Cada textura guarda quatro coisas: inclinação em x e y (relevo), clareza e aspereza
-function detalhe(N,forca,f){const A=new Float32Array(N*N),D=new Uint8Array(N*N*4);for(let j=0;j<N;j++)for(let i=0;i<N;i++){const[h,c,r]=f(i/N,j/N,i,j),k=j*N+i;A[k]=h;D[k*4+2]=lim(c,0,1)*255;D[k*4+3]=lim(r,0,1)*255}
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,dx=A[j*N+(i+1)%N]-A[j*N+(i+N-1)%N],dy=A[((j+1)%N)*N+i]-A[((j+N-1)%N)*N+i];D[k*4]=lim(.5+dx*forca,0,1)*255;D[k*4+1]=lim(.5+dy*forca,0,1)*255}
- const t=new T.DataTexture(D,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
-// pedrinhas encaixadas: a mais próxima de cada ponto
-const brita=(u,v,p,k)=>{const x=u*p,y=v*p,i=Math.floor(x),j=Math.floor(y);let m=9,id=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const q=mod(i+a,p),w=mod(j+b,p),d=(i+a+.15+.7*h2(q,w,k)-x)**2+(j+b+.15+.7*h2(q,w,k+1)-y)**2;if(d<m){m=d;id=h2(q,w,k+2)}}return[Math.sqrt(m),id]};
-let feitas=null;
-const detalhes=()=>feitas??={
- asfalto:detalhe(512,.62,(u,v,i,j)=>{const[d,id]=brita(u+.004*ruido(u,v,64,11),v+.004*ruido(u,v,64,12),84,3),r=.16+.40*id*id+.08*id,g=ruido(u,v,256,9),l=soma(u,v,4,4,20),t=h2(Math.floor(id*9973),7);const h=d<r?Math.sqrt(1-(d/r)**2)*r*1.5:0;return[h*.8+g*.30+l*.5,(d<r?.37+.30*t*t:.35)+.13*(g-.5)+.14*(l-.5),d<r?.74+.12*id:.92]}),
- areia:detalhe(512,1.5,(u,v,i,j)=>{const a=soma(u,v,6,6,31),o=Math.sin((v*9+a*1.6)*Math.PI*2)*.5+.5,g=h2(i,j,5),[d,id]=brita(u,v,34,40),pd=id>.93&&d<.10+(id-.93)*2.2?Math.sqrt(1-(d/(.10+(id-.93)*2.2))**2):0;return[a*.9+o*.10+g*.09+pd*.55,.40+.22*a+.10*(g-.5)+(pd?.16*(id-.92)*8:0),.93-pd*.15]}),
- concreto:detalhe(512,1.1,(u,v,i,j)=>{const a=soma(u,v,5,6,51),f=ruido(u,v,200,57),[d,id]=brita(u,v,40,60),poro=id>.88&&d<.10?1-d/.10:0;return[a*.55+f*.14-poro*.16,.47+.16*(a-.5)+.07*(f-.5)-poro*.10,.78+.16*a]})};
+// ---------- texturas prontas em arquivo. Cada .webp do chão traz quatro quadros em cinza: inclinação em x, em y, clareza e aspereza.
+// O material nasce com uma cor lisa e recebe a textura quando ela chega; se o arquivo falhar, a receita em texturas/gera.js refaz
+const N=512,cargas=[],arquivo=async n=>{const r=await fetch(new URL(`./texturas/${n}.webp`,import.meta.url));if(!r.ok)throw Error(n);return createImageBitmap(await r.blob())},folha=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const detalhe=n=>{const D=new Uint8Array(N*N*4);for(let i=0;i<D.length;i+=4){D[i]=D[i+1]=D[i+2]=128;D[i+3]=225}const t=new T.DataTexture(D,N,N);t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;
+ cargas.push(arquivo(n).then(b=>{const c=folha(2*N,2*N),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(b,0,0);const s=g.getImageData(0,0,2*N,2*N).data,L=2*N;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=(j*N+i)*4,o=(j*L+i)*4;D[k]=s[o];D[k+1]=s[o+N*4];D[k+2]=s[o+N*L*4];D[k+3]=s[o+N*L*4+N*4]}}).catch(async()=>D.set((await import('./texturas/gera.js')).receitas[n]())).then(()=>{t.needsUpdate=true}));return t};
+// chão pintado: a cor e a máscara (vermelho asfalto, verde concreto, azul tinta)
+const figura=async n=>{const i=new Image;i.src=new URL(`./texturas/${n}.webp`,import.meta.url).href;await i.decode();return i};
+export const chaoPintado=()=>[['chao','#8d8578',0],['chao-mascara','#f00',1]].map(([n,cor,k])=>{const c=folha(2,2),g=c.getContext('2d');g.fillStyle=cor;g.fillRect(0,0,2,2);const t=new T.Texture(c);if(!k)t.colorSpace=T.SRGBColorSpace;t.anisotropy=k?4:8;t.needsUpdate=true;cargas.push(figura(n).catch(async()=>(await import('./texturas/chao.js')).pinta()[k]).then(i=>{t.dispose();t.image=i;t.needsUpdate=true}));return t});
+let feitas=null;const detalhes=()=>feitas??={asfalto:detalhe('asfalto'),areia:detalhe('areia'),concreto:detalhe('concreto')};
+export const texturasProntas=()=>{detalhes();veios();return Promise.all(cargas)};   // chamar depois de montar o circuito
 // ---------- sombra de contato: escurece o chão embaixo do robô, das rodas e dos objetos
 export const CONTATO={cR:{value:new T.Vector4(99,99,1,0)},cZ:{value:0},cW:{value:[0,1,2,3].map(()=>new T.Vector3(99,99,0))},cO:{value:[0,1,2,3].map(()=>new T.Vector4(99,99,0,.03))}};
 const GLSL_CONTATO=`uniform vec4 cR;uniform float cZ;uniform vec3 cW[4];uniform vec4 cO[4];
@@ -39,9 +33,7 @@ export function terreno({map=null,mascara=null,tipo='mapa',cor='#fff',vertexColo
  m.customProgramCacheKey=()=>'terreno'+tipo+escala+relevo;return m}
 // ---------- madeira, rótulos e outros desenhos em canvas
 export const tela=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;return t};
-let veio=null;const veios=()=>veio??=(()=>{const N=512,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),im=g.createImageData(N,N),d=im.data;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const u=i/N,v=j/N,o=soma(u*.999,v,2,3,71),fio=ruido(u,v*1,4,75)*0,a=v*13+o*1.15,anel=Math.abs(((a%1)+1)%1-.5)*2,fino=h2(j,Math.floor(i/90+h2(j,3)*9),77)*.5+ruido(u,mod(v*8,1),32,79)*.5,k=(j*N+i)*4,L=lim(.70+.20*anel+.16*(fino-.5)+fio,0,1);d[k]=255*L;d[k+1]=250*L**1.12;d[k+2]=240*L**1.3;d[k+3]=255}
- g.putImageData(im,0,0);const al=sorteio(5);for(let i=0;i<5;i++){const x=al()*N,y=al()*N,r=5+al()*8;for(let k=4;k>0;k--){g.fillStyle=`rgba(70,38,18,${.16})`;g.beginPath();g.ellipse(x,y,r*k/2.2,r*k/4,0,0,7);g.fill()}}
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;return t})();
+let veio=null;const veios=()=>{if(veio)return veio;const c=folha(N,N),g=c.getContext('2d');g.fillStyle='#d8cdb8';g.fillRect(0,0,N,N);const t=veio=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;cargas.push(arquivo('veio').then(b=>g.drawImage(b,0,0)).catch(async()=>(await import('./texturas/gera.js')).veio(c)).then(()=>{t.needsUpdate=true}));return t};
 export const madeira=(cor,o={})=>new T.MeshStandardMaterial({color:cor,map:veios(),bumpMap:veios(),bumpScale:1.2,roughness:.74,...o});
 // Caixa com o veio acompanhando o lado mais comprido, na escala certa
 export function tabua(l,a,h,m,passo=.55){const g=new T.BoxGeometry(l,a,h),p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,d=[l,a,h],c=d.indexOf(Math.max(...d)),q=[0,0,0],s=(l*7.3+a*3.1+h)%1;for(let i=0;i<p.count;i++){q[0]=p.getX(i);q[1]=p.getY(i);q[2]=p.getZ(i);const e=[n.getX(i),n.getY(i),n.getZ(i)].findIndex(v=>Math.abs(v)>.5),o=[0,1,2].filter(k=>k!==e),U=o.includes(c)?c:o[0],W=o.find(k=>k!==U);u.setXY(i,q[U]/passo+s,q[W]/passo+s*3)}const k=new T.Mesh(g,m);k.castShadow=k.receiveShadow=true;return k}
