@@ -6,19 +6,19 @@ p{margin:0}[hidden]{display:none!important}
 button,.bt{font:600 16px/1.1 Saira,system-ui,sans-serif;color:inherit;min-height:44px;border:0;border-radius:10px;background:var(--papel);padding:4px 14px;cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-grid;place-items:center}
 button:active{filter:brightness(.88)}
 :focus-visible{outline:3px solid var(--cor);outline-offset:2px}
-#tela{position:relative;flex:1;min-height:0;background:#f58a3c;overflow:hidden}
+#tela{position:relative;flex:1;min-height:0;background:#cfd6d8;overflow:hidden}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#carrega{position:absolute;inset:0;display:grid;place-items:center;background:#f58a3c;font-weight:600;font-size:18px;padding:24px;text-align:center}
+#carrega{position:absolute;inset:0;display:grid;place-items:center;background:#cfd6d8;font-weight:600;font-size:18px;padding:24px;text-align:center}
 #topo{position:absolute;right:max(12px,env(safe-area-inset-right));top:12px;display:flex;gap:8px}
 #aviso{position:absolute;left:0;right:0;margin:0 auto;bottom:16px;width:fit-content;max-width:min(88%,460px);background:var(--papel);border-radius:12px;padding:10px 18px;font-weight:600;text-align:center;opacity:0;transition:opacity .18s;pointer-events:none}
-#aviso.vis{opacity:1}#aviso.forte,#recado.forte{background:var(--pare);color:#fff}
+#aviso.vis{opacity:1}#aviso.forte,#recado.forte{background:var(--pare);color:#fff}#aviso.bom,#recado.bom{background:#f0b51e;color:#1f2227}
 /* para onde ir: a seta gira conforme o robô */
 .missao{display:flex;align-items:center;gap:12px;background:var(--tinta);color:var(--claro);border-radius:12px;padding:8px 16px 8px 12px;pointer-events:none}
 .seta{width:38px;height:38px;flex:none;fill:var(--cor);transition:transform .15s linear}.missao.fim .seta,.missao.auto .seta{opacity:.25}
 .missao b{display:block;font-size:19px;font-weight:700;line-height:1.1;white-space:nowrap}.missao span{font-size:15px;color:#d5d2ca;font-variant-numeric:tabular-nums;white-space:nowrap}
 .missao em{font-style:normal;font-weight:700;font-size:22px;padding-left:14px;border-left:1px solid #ffffff33}
 #tela>.missao{position:absolute;left:max(12px,env(safe-area-inset-left));top:12px}
-#placar,#pc,#bTec,#bPar,#topo .bCam,#topo .bRec,#topo .bt{display:none}
+#placar,#pc,#bTec,#bPar,#topo .bCam,#topo .bRec,#topo .bSom,#topo .bt{display:none}
 /* ---- controles de toque. Automático: alavanca e um botão. Total: juntas dos dois lados da alavanca do braço */
 #ctl{--dir:clamp(132px,27dvh,220px);flex:none;position:relative;background:var(--fundo);color:var(--claro);display:grid;gap:10px;padding:8px max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 #ctl>*{display:none;min-width:0;min-height:0}
@@ -101,11 +101,16 @@ body[data-modo=controle]:not(.ligado) #ctl>#ligando{grid-area:m;display:grid;ali
  body[data-modo=toque] #alvo{gap:8px;height:48px;padding:0 12px 0 8px}body[data-modo=toque] #alvo .seta{width:30px;height:30px}#alvo b{font-size:17px}#alvo span{font-size:14px}#alvo em{padding-left:10px;font-size:20px}
  body[data-modo=toque].total #aviso{bottom:10px;max-width:min(26%,240px);padding:8px 12px;font-size:14px}
 }
+/* ---- resumo no fim das quatro entregas */
+#fim{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;background:var(--tinta);color:var(--papel);border-radius:16px;padding:20px 26px 22px;width:max-content;max-width:min(92%,380px);max-height:94%;overflow:auto;text-align:center;animation:surge .35s cubic-bezier(.2,1.1,.4,1)}@keyframes surge{from{opacity:0;transform:translate(-50%,-42%)}}
+#fim h2{margin:0;font-size:22px;font-weight:700}#fTempo{font-size:44px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}#fNota{color:#d5d2ca;margin-bottom:14px}#fim button{background:var(--cor);color:#1f2227;width:100%}
+.bSom[aria-pressed=false]{opacity:.72}body[data-modo=controle] :is(.bSom,#fim){display:none}
+body[data-modo=toque] #fim{top:auto;bottom:12px;transform:translateX(-50%);animation:none;padding:14px 22px}body[data-modo=toque] #fim button{display:none}body[data-modo=toque] #fNota{margin:0}
 /* ---- a visão da garra, na tela do computador */
 #olho{position:absolute;right:20px;top:78px;width:clamp(200px,26%,400px);aspect-ratio:4/3;border:5px solid var(--tinta);pointer-events:none}#olho span{position:absolute;left:0;top:0;background:var(--tinta);color:var(--papel);font-size:15px;font-weight:600;line-height:1;padding:3px 10px 8px 5px}
 /* ---- computador */
 body[data-modo=pc] #ctl,body[data-modo=tela] #ctl,body[data-modo=pc] #topo .bMenu,body[data-modo=tela] #topo .bMenu,body[data-modo=pc] .missao em,body[data-modo=tela] .missao em{display:none}
-body[data-modo=pc] #pc,body[data-modo=tela] #pc{display:block}body[data-modo=pc] #topo :is(.bCam,.bRec,.bt,#bPar),body[data-modo=tela] #topo :is(.bCam,.bRec,.bt){display:inline-grid}
+body[data-modo=pc] #pc,body[data-modo=tela] #pc{display:block}body[data-modo=pc] #topo :is(.bCam,.bRec,.bSom,.bt,#bPar),body[data-modo=tela] #topo :is(.bCam,.bRec,.bSom,.bt){display:inline-grid}
 #placar{position:absolute;left:20px;top:18px;gap:24px;background:var(--tinta);color:var(--papel);border-radius:12px;padding:10px 20px 11px;pointer-events:none}body[data-modo=pc] #placar,body[data-modo=tela] #placar{display:flex}
 #placar b{display:block;font-size:28px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}#placar span{font-size:14px;opacity:.85;white-space:nowrap}
 body[data-modo=pc] #topo,body[data-modo=tela] #topo{right:20px;top:18px}
@@ -127,4 +132,4 @@ body[data-modo=pc] #aviso,body[data-modo=tela] #aviso{bottom:auto;top:108px;font
 }
 .embutido .bt{display:none!important}
 @media (max-height:460px){.embutido #parear{left:auto!important;width:300px!important;padding:8px 12px 8px 8px;font-size:14px}.embutido #qr{width:96px;height:96px}.embutido #parCod{display:none}}
-@media (prefers-reduced-motion:reduce){#aviso,#recado,.seta{transition:none!important}}
+@media (prefers-reduced-motion:reduce){#aviso,#recado,.seta{transition:none!important}#fim{animation:none}}

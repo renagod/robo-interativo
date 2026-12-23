@@ -1,7 +1,8 @@
 // Motor 3D único da página: um robô e um canvas só, que passam de quadro em quadro
 import * as T from 'three';
 import{OrbitControls}from'../lib/OrbitControls.js';
-import{robo,circuito}from'../simulador/cena.js';
+import{robo,circuito,ambiente}from'../simulador/cena.js';
+import{contato}from'../simulador/materiais.js';
 import{Veiculo}from'../simulador/fisica.js';
 import{ponto,progresso}from'../simulador/pista.js';
 import{N,LIM,VEL,POSES,R,lim,abre,fecha,folga,caminho,centro,fk}from'../simulador/regras.js';
@@ -18,7 +19,7 @@ async function cria(){
  const ft=new T.CanvasTexture(fx);ft.wrapS=T.RepeatWrapping;ft.repeat.set(2.5,1);const fm=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:{value:ft},x:{value:0},k:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform sampler2D m;uniform float x,k;void main(){vec4 c=texture2D(m,vec2(u.x*2.5+x,u.y));float b=smoothstep(0.,.22,u.x)*smoothstep(1.,.78,u.x);gl_FragColor=vec4(c.rgb,c.a*b*k);}'});
  const fita=new T.Mesh(new T.PlaneGeometry(1.7,.62),fm);fita.position.z=.001;est.add(hemi,sol,contra,sombra,fita);
  const luz=()=>{const e=tema();hemi.groundColor.set(e?'#8b93a8':'#d8c7ae');hemi.intensity=e?2.6:1.9;sombra.material.opacity=e?.42:.2};luz();
- let rua=null;const pista=()=>{if(rua)return rua;rua=new T.Scene;rua.background=new T.Color('#f7b27a');rua.fog=new T.Fog('#f9ad6c',6,20);const s=new T.DirectionalLight('#fff3e2',2.5);s.castShadow=true;s.shadow.mapSize.set(1536,1536);Object.assign(s.shadow.camera,{left:-1.4,right:1.4,top:1.4,bottom:-1.4,near:.5,far:8});s.shadow.bias=-.0006;s.shadow.normalBias=.006;rua.add(new T.HemisphereLight('#fff1df','#c98a55',1.5),s,s.target,circuito());rua.sol=s;return rua};
+ let rua=null;const pista=()=>{if(rua)return rua;rua=new T.Scene;rua.amb=ambiente(rua,r,{lado:1.9,mapa:1536});rua.add(circuito(true));return rua};
  const rb=await robo();est.add(rb.raiz);const peso=new T.Mesh(new T.CylinderGeometry(1,1,1,28),new T.MeshStandardMaterial({color:'#c8102e',roughness:.4}));peso.castShadow=true;peso.rotation.x=Math.PI/2;peso.visible=false;rb.pega.add(peso);
  // ---------- estado do robô
  const m={T,rb,cam,orb,peso,calmo,fita,j:{base:-24,ombro:62,cotovelo:-74,punho:4,giro:0,garra:42},e:0,eA:0,vel:0,velA:0,rota:null,giro:false,ouve:null};
@@ -45,13 +46,13 @@ async function cria(){
   if(dono?.quadro){dono.quadro(dt,m);suja=true}
   if(voo){voo.t=Math.min(1,voo.t+dt/.95);const k=1-(1-voo.t)**3;orb.target.lerpVectors(voo.a0,voo.a,k);cam.position.lerpVectors(voo.b0,voo.b,k);if(voo.t>=1)voo=null;suja=true}
   if(orb.enabled){orb.autoRotate=m.giro&&!voo;orb.autoRotateSpeed=.6;orb.update(dt)}else if(dono?.cena!=='pista')cam.lookAt(orb.target)}
- const pinta=()=>{monta();r.render(dono?.cena==='pista'?rua:est,cam)};
+ const pinta=()=>{monta();r.toneMapping=dono?.cena==='pista'?T.ACESFilmicToneMapping:T.NoToneMapping;r.render(dono?.cena==='pista'?rua:est,cam)};
  const quadro=t=>{requestAnimationFrame(quadro);const dt=Math.min(.05,(t-ant)/1000);ant=t;if(!dono||!visto||document.hidden||m.parado)return;passo(dt);if(suja){suja=false;pinta()}};requestAnimationFrame(quadro);
  m.tema=()=>{luz();suja=true};m.foto=()=>pinta();m.anda=(s,v=1/30)=>{for(let i=0;i<s/v;i++)passo(v);pinta()};
  // ---------- piloto automático no circuito
  m.piloto=()=>{const c=new Veiculo(...ponto(0));let de=0,ate=1,s=0,rumo=0,lado=1;const p=new T.Vector3,o=new T.Vector3;let novo=true;m.corpo=c;m.j={base:0,ombro:180,cotovelo:-112,punho:-74,giro:0,garra:-8.8};
   return{c,trecho(a,b,l=1){de=a;ate=b;lado=l;c.poe(...ponto(a));novo=true},passo(dt){const q=c.origem(),pr=progresso(q[0],q[1]);s=pr.s;const fim=((s-de+1)%1);if(ate-de<1&&fim>ate-de&&fim<ate-de+.1)c.poe(...ponto(de)),novo=true;const a=ponto(s+.022),d=Math.atan2(a[1]-q[1],a[0]-q[0])-c.rumo(),e=Math.atan2(Math.sin(d),Math.cos(d)),g=lim(e*1.6,-.8,.8);c.alvo=[lim(.82-g,-1,1),lim(.82+g,-1,1)];c.anda(dt);
-   let dr=c.rumo()-rumo;dr=Math.atan2(Math.sin(dr),Math.cos(dr));rumo+=novo?dr:dr*(1-Math.exp(-dt*2.5));const y=rumo-lado*.95,k=cam.aspect<1.1?1.35:1;o.set(q[0]+Math.cos(rumo)*.05,q[1]+Math.sin(rumo)*.05,q[2]+.16);p.set(o.x+Math.cos(y)*.98*k,o.y+Math.sin(y)*.98*k,o.z+.30*k);const f=novo?1:1-Math.exp(-dt*6);cam.position.lerp(p,f);orb.target.lerp(o,f);cam.up.set(0,0,1);cam.lookAt(orb.target);novo=false;rua.sol.target.position.set(...q);rua.sol.position.set(q[0]+1.6,q[1]-1.9,q[2]+3.6)}}};
+   let dr=c.rumo()-rumo;dr=Math.atan2(Math.sin(dr),Math.cos(dr));rumo+=novo?dr:dr*(1-Math.exp(-dt*2.5));const y=rumo-lado*.95,k=cam.aspect<1.1?1.35:1;o.set(q[0]+Math.cos(rumo)*.05,q[1]+Math.sin(rumo)*.05,q[2]+.16);p.set(o.x+Math.cos(y)*.98*k,o.y+Math.sin(y)*.98*k,o.z+.30*k);const f=novo?1:1-Math.exp(-dt*6);cam.position.lerp(p,f);orb.target.lerp(o,f);cam.up.set(0,0,1);cam.lookAt(orb.target);novo=false;const fx=o.x-cam.position.x,fy=o.y-cam.position.y,fl=Math.hypot(fx,fy)||1;rua.amb.segue(q[0]+fx/fl*.6,q[1]+fy/fl*.6,q[2],cam);contato(rb)}}};
  // ---------- teste de tombamento: o peso é solto de uma vez na garra
  m.tomba=()=>{const X=[-1.2,-.4],c=new Veiculo(...X,0);const B={dobrado:{ombro:78,cotovelo:-72,punho:-62,base:0},frente:{ombro:6,cotovelo:-4,punho:-2,base:0},lado:{ombro:6,cotovelo:-4,punho:-2,base:90}};let t=0,kg=0,fim=false;m.corpo={origem:()=>{const o=c.origem();return[o[0]-X[0],o[1]-X[1],o[2]]},get q(){return c.q},rodas:c.rodas};
   return{poe(modo,k){kg=k;t=0;fim=false;m.rota=null;m.j={...B[modo],giro:0,garra:fecha(k?55:20)};c.poe(...X,0);c.massaEm(...centro(m.j,0));for(let i=0;i<60;i++)c.anda(1/60);peso.visible=false;const d=.055,h=k/(Math.PI*(d/2)**2*7850);peso.scale.set(d/2,Math.max(.03,h),d/2)},passo(dt){if(fim)return;t+=dt;if(t>.7&&kg&&!peso.visible){peso.visible=true;c.massaEm(...centro(m.j,kg))}c.anda(dt);if(c.inclina()>38)fim=true},get fim(){return fim},get firme(){return t>3.2&&!fim},inclina:()=>c.inclina()}};

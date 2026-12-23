@@ -22,7 +22,20 @@ export const chao=(x,y)=>{let z=chaoLiso(x,y);
  if(Math.abs(x-3.2)<.55)for(const l of LOMBADAS){const d=Math.abs(y-l);if(d<.13)z=Math.max(z,.030*Math.cos(d/.13*Math.PI/2))}
  if(Math.abs(x-RAMPA.x)<RAMPA.meia){const d=Math.abs(y);if(d<RAMPA.fim)z=Math.max(z,RAMPA.alto*Math.min(1,(RAMPA.fim-d)/(RAMPA.fim-RAMPA.topo)))}
  return z};
-export const atrito=(x,y)=>dentro(CASCALHO,x,y)?.62:.88;
+// Postes do portal de largada: x, y e metade do lado
+export const POSTES=[[-.70,-2.68,.03],[-.70,-1.32,.03]];
+// Poças no fundo de alguns buracos: a água fica neste nível
+export const POCAS=[0,3,5], NIVEL=-.013;
+// Distância até a linha do meio da pista: negativa do lado de dentro
+export const faixa=(x,y)=>{const a=Math.abs(x)-PISTA.ax+PISTA.raio,b=Math.abs(y)-PISTA.ay+PISTA.raio;return Math.hypot(Math.max(a,0),Math.max(b,0))+Math.min(Math.max(a,b),0)-PISTA.raio};
+// Em que tipo de chão está o ponto: decide aderência, som, poeira e marcas de pneu
+export const superficie=(x,y)=>{
+ if(dentro(CASCALHO,x,y))return'cascalho';
+ if(Math.abs(x-RAMPA.x)<RAMPA.meia&&Math.abs(y)<RAMPA.fim)return'madeira';
+ if(dentro(ESBURACADO,x,y)){const z=chaoLiso(x,y);if(z<NIVEL-.001&&POCAS.some(i=>Math.hypot(x-BURACOS[i][0],y-BURACOS[i][1])<BURACOS[i][2]*1.25))return'agua';if(z<-.004)return'terra'}
+ const d=faixa(x,y);return d>.62?'areia':d<-.62?'piso':'asfalto'};
+const ADERE={cascalho:.62,areia:.70,terra:.72,agua:.55,madeira:.82,piso:.88,asfalto:.88};
+export const atrito=(x,y)=>ADERE[superficie(x,y)];
 export const apoio=(x,y)=>Math.abs(x-PALETE.x)<PALETE.mx&&Math.abs(y-PALETE.y)<PALETE.my?PALETE.alto:chao(x,y);
 // Onde o robô está na volta: 0 a 1, no sentido da pista (anti-horário), a partir da largada
 const reta=PISTA.ax-PISTA.raio,lado=PISTA.ay-PISTA.raio,arco=PISTA.raio*Math.PI/2,TOTAL=4*reta+4*lado+4*arco,X0=-1.15;

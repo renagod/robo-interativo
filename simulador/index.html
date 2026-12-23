@@ -7,18 +7,18 @@
 <meta property="og:title" content="Pilote o braço robótico móvel">
 <meta property="og:description" content="Simulador 3D com o celular como controle.">
 <meta property="og:image" content="https://renagod.github.io/robo-interativo/img/simulador.jpg">
-<meta name="theme-color" content="#F58A3C">
+<meta name="theme-color" content="#1f2227">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=12231850">
-<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","cannon-es":"../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=12231850","./sala.js":"./sala.js?v=12231850","./mundo.js":"./mundo.js?v=12231850","./cena.js":"./cena.js?v=12231850","./fisica.js":"./fisica.js?v=12231850","./pista.js":"./pista.js?v=12231850","./regras.js":"./regras.js?v=12231850","./robo.js":"./robo.js?v=12231850"}}</script>
+<link rel="stylesheet" href="estilo.css?v=12232130">
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","cannon-es":"../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=12232130","./sala.js":"./sala.js?v=12232130","./mundo.js":"./mundo.js?v=12232130","./cena.js":"./cena.js?v=12232130","./fisica.js":"./fisica.js?v=12232130","./materiais.js":"./materiais.js?v=12232130","./colisao.js":"./colisao.js?v=12232130","./efeitos.js":"./efeitos.js?v=12232130","./som.js":"./som.js?v=12232130","./pista.js":"./pista.js?v=12232130","./regras.js":"./regras.js?v=12232130","./robo.js":"./robo.js?v=12232130"}}</script>
 </head>
 <body data-modo="toque">
 <main id="tela">
   <canvas id="cv" aria-label="Pista 3D com o robô"></canvas>
   <div id="placar">
-    <p><b class="conta">0/4</b><span>entregues</span></p>
+    <p><b class="conta">0/4</b><span id="tMissao">entregues</span></p>
     <p><b id="volta">0:00,0</b><span id="melhor">volta</span></p>
     <p><b id="vel">0,0</b><span>km/h</span></p>
   </div>
@@ -26,12 +26,14 @@
   <div id="topo">
     <button class="bCam" type="button">Câmera</button>
     <button class="bRec" type="button">Recomeçar</button>
+    <button class="bSom" type="button">Som ligado</button>
     <a class="bt" href="../">Projeto</a>
     <button id="bTec" type="button" aria-expanded="false" aria-controls="teclas">Teclas</button>
     <button id="bPar" type="button" aria-pressed="false">Parar</button>
     <button class="bMenu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
   <div id="olho" hidden><span>Câmera da garra</span></div>
+  <section id="fim" role="status" hidden><h2>Tudo entregue!</h2><p id="fTempo"></p><p id="fNota"></p><button class="bRec" type="button">Jogar de novo</button></section>
   <p id="parado" hidden>Robô parado. Aperte Espaço ou clique em Liberar.</p>
   <p id="aviso" role="status" aria-live="polite"></p>
   <div id="carrega"><p>Montando a pista…</p></div>
@@ -47,7 +49,7 @@
         <p><kbd>3</kbd> pegar em pé <kbd>4</kbd> alcançar</p>
         <p><kbd>T</kbd><kbd>G</kbd> inclinar <kbd>Z</kbd><kbd>X</kbd> girar a mão</p>
       </details>
-      <p><kbd>C</kbd> câmera <kbd>Espaço</kbd> parar</p>
+      <p><kbd>C</kbd> câmera <kbd>M</kbd> som <kbd>Espaço</kbd> parar</p>
     </div>
     <div id="parear"><div id="qr" hidden></div><div><strong>Pilote pelo celular</strong><p id="parTxt">Preparando o código…</p><p id="parCod" hidden>Câmera não leu? Abra este site no celular, toque em Menu e digite <b></b></p></div></div>
   </section>
@@ -74,6 +76,7 @@
   <div role="dialog" aria-label="Menu">
     <button class="bCam" type="button">Trocar câmera</button>
     <button class="bRec" type="button">Recomeçar</button>
+    <button class="bSom" type="button">Som ligado</button>
     <button id="bUsa" type="button">Usar só como controle do computador</button>
     <button id="bSai" type="button">Sair do controle</button>
     <a class="bt" href="../">Ver o projeto</a>
@@ -82,6 +85,6 @@
 </div>
 <script src="../lib/peerjs.min.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script type="module" src="app.js?v=12231850"></script>
+<script type="module" src="app.js?v=12232130"></script>
 </body>
 </html>
