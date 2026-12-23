@@ -40,3 +40,18 @@ O site é estático e não precisa de compilação. Para abrir no computador, ro
 Projeto digital. O modelo, a placa e o programa foram verificados por cálculo e simulação, mas esta versão ainda não foi montada nem testada com peças reais.
 
 É a evolução do [braço robótico com luva inercial](https://doi.org/10.5281/zenodo.10171749), projeto em equipe apresentado no XV SEB, em 2023.
+
+## Licença
+
+Pode usar, mudar e compartilhar, até em trabalho comercial, desde que mantenha o crédito.
+
+| O quê | Licença |
+| --- | --- |
+| Código: site, simulador, programa do ESP32 e app | [MIT](LICENSE): mantenha o aviso com o nome do autor |
+| Modelo 3D, projeto da placa, diagramas, imagens e textos | [CC BY 4.0](LICENSE-CC-BY-4.0): cite o autor, ponha o link e diga se mudou algo |
+
+Crédito sugerido:
+
+> Braço robótico móvel, de Renato Souza Santana Filho. https://github.com/renagod/robo-interativo
+
+Ficam de fora, com as licenças dos próprios autores: as bibliotecas em `lib/` (veja `lib/LICENCAS.txt`) e os símbolos, desenhos de componentes e modelos 3D que vieram das bibliotecas do KiCad e dos fabricantes, em `eletronica/placa_controle/` e no arquivo zip.
