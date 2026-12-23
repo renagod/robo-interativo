@@ -9,12 +9,17 @@
 <meta property="og:image" content="https://renagod.github.io/robo-interativo/img/simulador.jpg">
 <meta name="theme-color" content="#1f2227">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","cannon-es":"../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=12240930","./sala.js":"./sala.js?v=12240930","./mundo.js":"./mundo.js?v=12240930","./cena.js":"./cena.js?v=12240930","./fisica.js":"./fisica.js?v=12240930","./materiais.js":"./materiais.js?v=12240930","./colisao.js":"./colisao.js?v=12240930","./efeitos.js":"./efeitos.js?v=12240930","./som.js":"./som.js?v=12240930","./pista.js":"./pista.js?v=12240930","./regras.js":"./regras.js?v=12240930","./robo.js":"./robo.js?v=12240930"}}</script>
+<script>
+// Baixa a pista toda ao mesmo tempo, em vez de um arquivo descobrir o outro. O celular aberto pelo código QR é só o controle: não precisa dela
+if(!(/^#[a-z0-9]{5}$/i.test(location.hash)&&(matchMedia('(pointer:coarse)').matches||/[?&]controle/.test(location.search)))){
+ const poe=(rel,como,lista)=>lista.forEach(h=>{const l=document.createElement('link');l.rel=rel;if(como)l.as=como;if(como==='fetch')l.crossOrigin='';l.href=h;document.head.append(l)});
+ poe('modulepreload','',['../lib/three.module.min.js','../lib/three.core.min.js','../lib/cannon-es.js','mundo.js?v=12240930','cena.js?v=12240930','materiais.js?v=12240930','colisao.js?v=12240930','fisica.js?v=12240930','pista.js?v=12240930','regras.js?v=12240930','efeitos.js?v=12240930','som.js?v=12240930','robo.js?v=12240930']);
+ poe('preload','fetch',['texturas/asfalto.webp','texturas/areia.webp','texturas/concreto.webp','texturas/veio.webp']);poe('preload','image',['texturas/chao.webp','texturas/chao-mascara.webp'])}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=12240900">
-<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","cannon-es":"../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=12240900","./sala.js":"./sala.js?v=12240900","./mundo.js":"./mundo.js?v=12240900","./cena.js":"./cena.js?v=12240900","./fisica.js":"./fisica.js?v=12240900","./materiais.js":"./materiais.js?v=12240900","./colisao.js":"./colisao.js?v=12240900","./efeitos.js":"./efeitos.js?v=12240900","./som.js":"./som.js?v=12240900","./pista.js":"./pista.js?v=12240900","./regras.js":"./regras.js?v=12240900","./robo.js":"./robo.js?v=12240900"}}</script>
-<!-- baixa tudo ao mesmo tempo, em vez de um arquivo descobrir o outro -->
-<link rel="modulepreload" href="../lib/three.module.min.js"><link rel="modulepreload" href="../lib/three.core.min.js"><link rel="modulepreload" href="../lib/cannon-es.js"><link rel="modulepreload" href="mundo.js?v=12240900"><link rel="modulepreload" href="cena.js?v=12240900"><link rel="modulepreload" href="materiais.js?v=12240900"><link rel="modulepreload" href="colisao.js?v=12240900"><link rel="modulepreload" href="fisica.js?v=12240900"><link rel="modulepreload" href="pista.js?v=12240900"><link rel="modulepreload" href="regras.js?v=12240900"><link rel="modulepreload" href="efeitos.js?v=12240900"><link rel="modulepreload" href="som.js?v=12240900"><link rel="modulepreload" href="robo.js?v=12240900"><link rel="preload" as="fetch" crossorigin href="texturas/asfalto.webp"><link rel="preload" as="fetch" crossorigin href="texturas/areia.webp"><link rel="preload" as="fetch" crossorigin href="texturas/concreto.webp"><link rel="preload" as="fetch" crossorigin href="texturas/veio.webp"><link rel="preload" as="image" href="texturas/chao.webp"><link rel="preload" as="image" href="texturas/chao-mascara.webp">
+<link rel="stylesheet" href="estilo.css?v=12240930">
 </head>
 <body data-modo="toque">
 <main id="tela">
@@ -87,6 +92,6 @@
 </div>
 <script src="../lib/peerjs.min.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script type="module" src="app.js?v=12240900"></script>
+<script type="module" src="app.js?v=12240930"></script>
 </body>
 </html>
