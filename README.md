@@ -11,7 +11,7 @@ Braço de seis juntas sobre quatro rodas com suspensão, para andar em asfalto, 
 
 1. Abra o simulador no computador.
 2. Aponte a câmera do celular para o código que aparece na tela.
-3. O celular vira o controle e a pista fica no computador.
+3. O celular vira o controle: uma alavanca para dirigir e um botão que pega e entrega os objetos. A pista fica no computador.
 
 Também funciona só no celular, ou só no computador com o teclado.
 
