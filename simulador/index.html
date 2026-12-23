@@ -11,8 +11,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=12231612">
-<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","cannon-es":"../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=12231612","./sala.js":"./sala.js?v=12231612","./mundo.js":"./mundo.js?v=12231612","./cena.js":"./cena.js?v=12231612","./fisica.js":"./fisica.js?v=12231612","./pista.js":"./pista.js?v=12231612","./regras.js":"./regras.js?v=12231612","./robo.js":"./robo.js?v=12231612"}}</script>
+<link rel="stylesheet" href="estilo.css?v=12231631">
+<script type="importmap">{"imports":{"three":"../lib/three.module.min.js","cannon-es":"../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=12231631","./sala.js":"./sala.js?v=12231631","./mundo.js":"./mundo.js?v=12231631","./cena.js":"./cena.js?v=12231631","./fisica.js":"./fisica.js?v=12231631","./pista.js":"./pista.js?v=12231631","./regras.js":"./regras.js?v=12231631","./robo.js":"./robo.js?v=12231631"}}</script>
 </head>
 <body data-modo="toque">
 <main id="tela">
@@ -22,7 +22,7 @@
     <p><b id="volta">0:00,0</b><span id="melhor">volta</span></p>
     <p><b id="vel">0,0</b><span>km/h</span></p>
   </div>
-  <div class="missao" id="alvo"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 26H31v18H17V26H7z"/></svg><p><b>Melancia</b><span></span></p><em class="conta">0/4</em></div>
+  <div class="missao" id="alvo"><svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 26H31v18H17V26H7z"/></svg><p><b>Melancia</b><span></span></p><em class="conta">0/4</em></div>
   <div id="topo">
     <button class="bCam" type="button">Câmera</button>
     <button class="bRec" type="button">Recomeçar</button>
@@ -31,6 +31,7 @@
     <button id="bPar" type="button" aria-pressed="false">Parar</button>
     <button class="bMenu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
+  <div id="olho" hidden><span>Câmera da garra</span></div>
   <p id="parado" hidden>Robô parado. Aperte Espaço ou clique em Liberar.</p>
   <p id="aviso" role="status" aria-live="polite"></p>
   <div id="carrega"><p>Montando a pista…</p></div>
@@ -52,25 +53,27 @@
   </section>
 </main>
 <section id="ctl" aria-label="Controle do robô">
-  <header id="barra"><p><b class="conta">0/4</b> entregues</p><button class="bMenu" type="button" aria-expanded="false" aria-controls="menu">Menu</button></header>
+  <header id="barra">
+    <div class="lado"><p><b class="conta">0/4</b><span> entregues</span></p><div class="missao" id="mini"><svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 26H31v18H17V26H7z"/></svg><p><b>Melancia</b><span></span></p></div></div>
+    <div id="chave" role="group" aria-label="Modo do braço"><button type="button" data-total="0" aria-pressed="true">Automático</button><button type="button" data-total="1" aria-pressed="false">Total</button></div>
+    <div class="lado"><button class="bCam" type="button">Câmera</button><button class="bMenu" type="button" aria-expanded="false" aria-controls="menu">Menu</button></div>
+  </header>
   <div id="ligando"><p id="rTxt" role="status">Conectando ao computador…</p>
     <form id="fCod" hidden><label for="cod">Código do computador</label><input id="cod" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABCDE"><button type="submit">Conectar</button></form></div>
-  <div class="missao" id="bussola"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 26H31v18H17V26H7z"/></svg><p><b>Melancia</b><span></span></p></div>
+  <div class="missao" id="bussola"><svg id="vivo" viewBox="-300 -600 860 620" role="img" aria-label="Posição do braço agora"></svg><svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 26H31v18H17V26H7z"/></svg><p><b>Melancia</b><span></span></p></div>
+  <button class="bCam" id="bCam2" type="button">Câmera</button>
   <p id="recado" role="status"></p>
-  <div class="zona" id="zA"><div class="pad" id="pA" role="application" tabindex="0" aria-label="Alavanca para dirigir. Use as teclas de seta."><span>Dirigir</span><i></i></div></div>
-  <div id="direita">
-    <button type="button" id="bAcao" data-k="off">Pegar</button>
-    <div id="mao">
-      <div id="segura"><button type="button" data-seg="ga,1">Abrir</button><button type="button" data-seg="ga,-1">Fechar</button><button type="button" data-seg="al,1">Estender</button><button type="button" data-seg="al,-1">Recolher</button></div>
-      <div class="zona" id="zB"><div class="pad" id="pB" role="application" tabindex="0" aria-label="Alavanca do braço: girar, subir e descer. Use as teclas de seta."><span>Braço</span><i></i></div></div>
-    </div>
-  </div>
+  <div id="poses" role="group" aria-label="Posições prontas do braço"></div>
+  <div class="juntas" id="jE"></div>
+  <div class="zona" id="zB"><div class="pad" id="pB" role="application" tabindex="0" aria-label="Alavanca do braço: gira para os lados, sobe e desce. Use as teclas de seta."><span>sobe</span><span>desce</span><span>gira</span><span>gira</span><i>Braço</i></div></div>
+  <div class="juntas" id="jD"></div>
+  <div id="direita"><button type="button" id="bAcao" data-k="off">Pegar</button></div>
+  <div class="zona" id="zA"><div class="pad" id="pA" role="application" tabindex="0" aria-label="Alavanca para dirigir. Use as teclas de seta."><i>Dirigir</i></div></div>
 </section>
 <div id="menu" hidden>
   <div role="dialog" aria-label="Menu">
     <button class="bCam" type="button">Trocar câmera</button>
     <button class="bRec" type="button">Recomeçar</button>
-    <button id="bManual" type="button">Mover o braço à mão</button>
     <button id="bUsa" type="button">Usar só como controle do computador</button>
     <button id="bSai" type="button">Sair do controle</button>
     <a class="bt" href="../">Ver o projeto</a>
@@ -79,6 +82,6 @@
 </div>
 <script src="../lib/peerjs.min.js"></script>
 <script src="../lib/qrcode.js"></script>
-<script type="module" src="app.js?v=12231612"></script>
+<script type="module" src="app.js?v=12231631"></script>
 </body>
 </html>

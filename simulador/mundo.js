@@ -5,7 +5,7 @@ import{circuito,robo,COR}from'./cena.js';
 import{Veiculo}from'./fisica.js';
 import{LARGADA,PALETE,CERCA,progresso,apoio,chao}from'./pista.js';
 import{N,LIM,VEL,POSES,CARGAS,ALTO,R,lim,centro,fk,mao,abre,fecha,folga,alcance,ik,caminho}from'./regras.js';
-export const PARADO={dx:0,dy:0,bx:0,by:0,al:0,ga:0,inc:0,gi:0,par:0,pose:['',0],cam:0,rec:0,ac:0};
+export const PARADO={dx:0,dy:0,bx:0,by:0,al:0,ga:0,inc:0,gi:0,par:0,pose:['',0],cam:0,rec:0,ac:0,man:0};
 const AV=['','O braço encostaria em alguma coisa.'], MASSAS=[['braco',.196,.08,0,0],['ante',.187,0,.05,0],['punho',.123,0,0,.03],['mao',.274,0,0,.128]];
 export async function cria(cv,avisa){
  const r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
@@ -32,7 +32,7 @@ export async function cria(cv,avisa){
  // mira: mostra no chão onde a garra vai fechar; fica verde quando há um objeto entre os dedos
  const mira=new T.Mesh(new T.RingGeometry(.038,.048,40),new T.MeshBasicMaterial({color:'#fff',transparent:true,opacity:.95,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));mira.renderOrder=2;cena.add(mira);let pronto=null,avisou=false,largou={};
  // ---------- estado
- let auto=null,agora=0,mexeu=0,c=new Veiculo(...LARGADA,0),j,rota=null,mot=[0,0],preso=null,gAnt=0,ctl={...PARADO},ult={pose:0,rec:0,cam:0,ac:0},camera=0,entregues=0,volta={s:0,t:0,on:false,melhor:null,meio:false},orb={y:0,p:0,t:0},tomb=-1e9,ultAv='',tAv=0;
+ let auto=null,agora=0,mexeu=0,c=new Veiculo(...LARGADA,0),j,rota=null,mot=[0,0],preso=null,gAnt=0,ctl={...PARADO},ult={pose:0,rec:0,cam:0,ac:0,man:0},camera=0,entregues=0,volta={s:0,t:0,on:false,melhor:null,meio:false},orb={y:0,p:0,t:0},tomb=-1e9,ultAv='',tAv=0;
  const msg=(t,forte)=>{if(!t||auto&&!forte||(t===ultAv&&performance.now()-tAv<2500))return;ultAv=t;tAv=performance.now();avisa('aviso',t,forte)};
  const zera=()=>{tomb=-1e9;auto=null;c.poe(...LARGADA,0);j={base:0,ombro:180,cotovelo:-112,punho:-74,giro:0,garra:-8.8};rota=null;mot=[0,0];preso=null;entregues=0;volta={...volta,s:0,t:0,on:false,meio:false};for(const o of obj){o.preso=null;o.ent=false;o.b.type=C.Body.DYNAMIC;o.b.position.set(o.x,o.y,o.z);o.b.quaternion.set(0,0,0,1);o.b.velocity.setZero();o.b.angularVelocity.setZero();o.b.wakeUp()}avisa('entrega',0)};zera();
  const vt=new T.Vector3,vq=new T.Quaternion,m1=new T.Matrix4,m2=new T.Matrix4,um=new T.Vector3(1,1,1);
@@ -100,6 +100,7 @@ export async function cria(cv,avisa){
  const seta=new T.Group;{const k=new T.MeshBasicMaterial({color:'#ff5a1f',depthTest:false,fog:false,transparent:true}),b=new T.MeshBasicMaterial({color:'#fff',depthTest:false,fog:false,transparent:true});for(const[mt,e,o]of[[b,1.28,6],[k,1,7]]){const a=new T.Mesh(new T.ConeGeometry(.05*e,.085*e,20),mt),h=new T.Mesh(new T.CylinderGeometry(.019*e**1.6,.019*e**1.6,.07*e,14),mt);a.rotation.x=-Math.PI/2;h.rotation.x=Math.PI/2;h.position.z=.07;for(const x of[a,h]){x.renderOrder=o;seta.add(x)}}}cena.add(seta);
  function passo(dt){agora+=dt;
   if(ctl.ac!==ult.ac){ult.ac=ctl.ac;aperta()}
+  if(ctl.man!==ult.man){ult.man=ctl.man;if(ctl.man&&auto){auto=null;solta();rota=null}}   // controle total: o robô para onde está e a pessoa assume
   if(auto){const mao=ctl.bx||ctl.by||ctl.al||ctl.ga||ctl.inc||ctl.gi||ctl.pose[1]!==ult.pose;mexeu=Math.abs(ctl.dx)+Math.abs(ctl.dy)>.45?mexeu+dt:0;if(mexeu>.3||mao||ctl.par||c.inclina()>55)cancela();else if(auto.g.next().done){auto=null;solta()}}
   const I=auto?MAO:ctl,on=!ctl.par;if(ctl.rec!==ult.rec){ult.rec=ctl.rec;zera();avisa('recomecou')}if(ctl.cam!==ult.cam){ult.cam=ctl.cam;camera=(camera+1)%4;orb={y:0,p:0,t:0};avisa('camera',['Automática','De trás','De lado','Na garra'][camera])}
   if(ctl.pose[1]!==ult.pose){ult.pose=ctl.pose[1];const p=POSES[ctl.pose[0]];if(p&&on)rota=preso&&ctl.pose[0]==='guardar'?[{...j,base:0,ombro:ALTO[0],cotovelo:ALTO[1],punho:ALTO[2],giro:0}]:caminho(j,p,!!preso).map(q=>!preso&&ctl.pose[0]!=='alcancar'?{...q,base:0}:q);else if(!on)msg('Robô parado. Use Liberar para voltar a mover.')}
@@ -120,24 +121,29 @@ export async function cria(cv,avisa){
   // mira
   {rb.pega.getWorldPosition(vt);const z=apoio(vt.x,vt.y),h=vt.z-z;mira.visible=!preso&&h<.26&&j.ombro<150;if(mira.visible){pronto=j.garra>5?obj.find(o=>{const w=encaixa(o);return w&&w<.099}):null;mira.position.set(vt.x,vt.y,z+.004);mira.material.color.set(pronto?'#22c55e':'#ffffff');if(pronto&&!auto&&!avisou&&abre(j.garra)>40){avisou=true;msg('No ponto. Feche a garra.')}if(!pronto)avisou=false}else pronto=null}
   // seta sobre o próximo alvo
-  {const a=alvoAgora();seta.visible=!!a&&!auto;if(a)seta.position.set(a.x,a.y,a.z+.03*Math.sin(agora*4))}
+  {const a=alvoAgora();seta.visible=!!a&&!auto&&!(j.ombro<150&&dist(a.x,a.y)<.8);if(a)seta.position.set(a.x,a.y,a.z+.03*Math.sin(agora*4))}
   // volta cronometrada: precisa passar pelo outro lado da pista
   const p=rb.raiz.position,g=progresso(p.x,p.y);if(volta.on)volta.t+=dt;if(g.fora<.7){if(g.s>.4&&g.s<.6)volta.meio=true;const passou=volta.s>.9&&g.s<.25||volta.s<.045&&g.s>=.045&&g.s<.2;if(passou&&(!volta.on||volta.meio)){if(volta.on&&volta.meio){if(!volta.melhor||volta.t<volta.melhor){volta.melhor=volta.t;avisa('recorde',volta.t)}msg(`Volta em ${tempo(volta.t)}.`)}volta.on=true;volta.t=0;volta.meio=false}volta.s=g.s}
   if(c.virado>1.2&&performance.now()-tomb>4000){tomb=performance.now();msg('O robô tombou. Toque em Recomeçar.',true)}}
  // ---------- câmera
+ const naMao=()=>{rb.mao.updateWorldMatrix(true,false);qp.set(.015,0,.115).applyMatrix4(rb.mao.matrixWorld);qo.set(.30,0,-.012).applyMatrix4(rb.mao.matrixWorld)};
  const cp=new T.Vector3(...LARGADA,1),co=new T.Vector3(...LARGADA,.2),qp=new T.Vector3,qo=new T.Vector3;let mist=0,rumo=0;
  function filma(dt){const p=rb.raiz.position,rm=c.rumo();let d=rm-rumo;d=Math.atan2(Math.sin(d),Math.cos(d));rumo+=d*(1-Math.exp(-dt*3.2));orb.t=Math.max(0,orb.t-dt);if(!orb.t){orb.y*=Math.exp(-dt*2);orb.p*=Math.exp(-dt*2)}
   const br=auto?auto.perto:ctl.bx||ctl.by||ctl.al||ctl.ga||ctl.inc||ctl.gi||rota,an=!(auto&&auto.perto)&&Math.abs(c.velocidade())>.06;let alvo=camera===2?1:camera===1?0:mist;if(!camera)alvo=mist+=((br&&!an?1:an?0:mist>.5?1:0)-mist)*(1-Math.exp(-dt*2.2));
   const es=cam.aspect<.8?1.28:cam.aspect<1.2?1.12:1;
-  if(camera===3){rb.mao.updateWorldMatrix(true,false);qp.set(.015,0,.115).applyMatrix4(rb.mao.matrixWorld);qo.set(.30,0,-.012).applyMatrix4(rb.mao.matrixWorld);cam.up.set(0,0,1);cp.lerp(qp,1-Math.exp(-dt*18));co.lerp(qo,1-Math.exp(-dt*18));cam.fov=62}
+  if(camera===3){naMao();cam.up.set(0,0,1);cp.lerp(qp,1-Math.exp(-dt*18));co.lerp(qo,1-Math.exp(-dt*18));cam.fov=62}
   else{const lado=-j.base*R*.8,y=rumo+Math.PI+orb.y+alvo*(-1.95+lado),dist=(1.32-.36*alvo)*es,el=lim(.52-.17*alvo+orb.p,.08,1.35),f=.22+.10*alvo;qo.set(p.x+Math.cos(rumo+lado*alvo)*f,p.y+Math.sin(rumo+lado*alvo)*f,p.z+.13+.04*alvo);qp.set(qo.x+Math.cos(y)*Math.cos(el)*dist,qo.y+Math.sin(y)*Math.cos(el)*dist,qo.z+Math.sin(el)*dist);qp.z=Math.max(qp.z,.1);const k=1-Math.exp(-dt*7);cp.lerp(qp,k);co.lerp(qo,k);cam.fov=48}
   cam.position.copy(cp);cam.lookAt(co);cam.updateProjectionMatrix();sol.target.position.copy(p);sol.position.set(p.x+1.6,p.y-1.9,p.z+3.6);ceu.position.copy(cam.position)}
  const tam=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setPixelRatio(Math.min(devicePixelRatio||1,w*h>9e5?1.5:2)*esc);r.setSize(w,h,false);cam.aspect=w/h};let esc=1,lento=0,qd=0;const ob=new ResizeObserver(tam);ob.observe(cv);
- let ant=0,vivo=true,pausado=false;const quadro=t=>{if(!vivo)return;requestAnimationFrame(quadro);if(pausado){ant=t;return}const dt=Math.min(.05,(t-ant)/1000||.016);ant=t;passo(dt);filma(dt);r.render(cena,cam);
+ // janela com a visão da garra, para quem move o braço à mão pelo celular
+ let olho=null;const cam2=new T.PerspectiveCamera(62,4/3,.03,60);cam2.up.set(0,0,1);
+ function espia(){if(!olho)return;const v=!!ctl.man&&camera!==3&&j.ombro<150&&esc>.8;if(olho.hidden===v)olho.hidden=!v;if(!v)return;const b=olho.clientLeft,w=olho.clientWidth,h=olho.clientHeight,W=cv.clientWidth,H=cv.clientHeight,x=olho.offsetLeft+b,y=H-olho.offsetTop-b-h;naMao();cam2.position.copy(qp);cam2.lookAt(qo);cam2.aspect=w/h;cam2.updateProjectionMatrix();
+  r.shadowMap.autoUpdate=false;r.setScissorTest(true);r.setScissor(x,y,w,h);r.setViewport(x,y,w,h);r.render(cena,cam2);r.setScissorTest(false);r.setViewport(0,0,W,H);r.shadowMap.autoUpdate=true}
+ let ant=0,vivo=true,pausado=false;const quadro=t=>{if(!vivo)return;requestAnimationFrame(quadro);if(pausado){ant=t;return}const dt=Math.min(.05,(t-ant)/1000||.016);ant=t;passo(dt);filma(dt);r.render(cena,cam);espia();
   // celular fraco: baixa a resolução em vez de engasgar
   if(qd++>40&&esc>.55){lento=lento*.95+dt*.05;if(lento>.030){esc-=.12;lento=.02;qd=0;tam();if(esc<.8)r.shadowMap.enabled=false,cena.traverse(o=>o.material&&(o.material.needsUpdate=true))}}};
  tam();rb.pose(c,j);rb.raiz.updateMatrixWorld(true);requestAnimationFrame(quadro);
- return{comanda:k=>ctl=k,orbita:(a,b)=>{orb.y-=a;orb.p+=b;orb.t=3},melhor:v=>volta.melhor=v,para:()=>vivo=false,pausa:v=>{pausado=v;if(!v)qd=0},
-  estado:()=>{const a=alvoAgora();return{acao:acao(),alvo:a&&{n:a.n,d:dist(a.x,a.y),a:-ang(rumoA(a.x,a.y)-c.rumo())/R},auto:!!auto,v:Math.abs(c.velocidade()),ent:entregues,volta:volta.on?volta.t:null,melhor:volta.melhor,garra:Math.round(abre(j.garra)),pego:preso?.nome||null,pronto:!!pronto,peso:preso?Math.round(preso.massa*1000):0,inc:Math.round(fk(j).f),giro:Math.round(j.giro),par:ctl.par,cam:camera,guardado:Math.abs(j.ombro-180)<1&&Math.abs(j.cotovelo+112)<1}},
-  _:{c,obj,rb,get j(){return j},set j(v){j=v},impede,passo,filma,r,cena,cam}}}
+ return{comanda:k=>ctl=k,orbita:(a,b)=>{orb.y-=a;orb.p+=b;orb.t=3},melhor:v=>volta.melhor=v,olho:e=>olho=e,para:()=>vivo=false,pausa:v=>{pausado=v;if(!v)qd=0},
+  estado:()=>{const a=alvoAgora();return{acao:acao(),alvo:a&&{n:a.n,d:dist(a.x,a.y),a:-ang(rumoA(a.x,a.y)-c.rumo())/R},auto:!!auto,v:Math.abs(c.velocidade()),ent:entregues,volta:volta.on?volta.t:null,melhor:volta.melhor,garra:Math.round(abre(j.garra)),j:N.map(k=>Math.round(j[k]*10)/10),pego:preso?.nome||null,pronto:!!pronto,peso:preso?Math.round(preso.massa*1000):0,inc:Math.round(fk(j).f),giro:Math.round(j.giro),par:ctl.par,cam:camera,guardado:Math.abs(j.ombro-180)<1&&Math.abs(j.cotovelo+112)<1}},
+  _:{c,obj,rb,espia,get j(){return j},set j(v){j=v},impede,passo,filma,r,cena,cam}}}
 export const tempo=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')},${Math.floor(t*10%10)}`;

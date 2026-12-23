@@ -14,56 +14,90 @@ button:active{filter:brightness(.88)}
 #aviso.vis{opacity:1}#aviso.forte,#recado.forte{background:var(--pare);color:#fff}
 /* para onde ir: a seta gira conforme o robô */
 .missao{display:flex;align-items:center;gap:12px;background:var(--tinta);color:var(--claro);border-radius:12px;padding:8px 16px 8px 12px;pointer-events:none}
-.missao svg{width:38px;height:38px;flex:none;fill:var(--cor);transition:transform .15s linear}.missao.fim svg,.missao.auto svg{opacity:.25}
+.seta{width:38px;height:38px;flex:none;fill:var(--cor);transition:transform .15s linear}.missao.fim .seta,.missao.auto .seta{opacity:.25}
 .missao b{display:block;font-size:19px;font-weight:700;line-height:1.1;white-space:nowrap}.missao span{font-size:15px;color:#d5d2ca;font-variant-numeric:tabular-nums;white-space:nowrap}
 .missao em{font-style:normal;font-weight:700;font-size:22px;padding-left:14px;border-left:1px solid #ffffff33}
 #tela>.missao{position:absolute;left:max(12px,env(safe-area-inset-left));top:12px}
 #placar,#pc,#bTec,#bPar,#topo .bCam,#topo .bRec,#topo .bt{display:none}
-/* ---- controles de toque: uma alavanca e um botão */
-#ctl{flex:none;position:relative;background:var(--fundo);color:var(--claro);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:clamp(190px,34dvh,280px);padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left))}
-#barra,#ligando,#bussola,#recado,#mao{display:none}
-.zona{position:relative;display:grid;place-items:center;touch-action:none;min-width:0}
-.pad{--l:min(38vw,168px,28dvh);position:relative;width:var(--l);height:var(--l);border-radius:50%;background:var(--base);flex:none;pointer-events:none}
-.pad i{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23%;border-radius:50%;background:var(--claro)}.pad.on i{background:var(--cor)}
-.pad span{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:15px;color:var(--apagado)}.pad.on span{opacity:0}
-#direita{display:grid;place-items:center;min-width:0}
-#bAcao{--l:min(38vw,168px,28dvh);width:var(--l);height:var(--l);border-radius:50%;font-size:clamp(21px,6vw,27px);font-weight:700;padding:0 6px;background:var(--cor);color:#1f2227;touch-action:none;transition:background .15s,color .15s}
+/* ---- controles de toque. Automático: alavanca e um botão. Total: juntas dos dois lados da alavanca do braço */
+#ctl{--dir:clamp(132px,27dvh,220px);flex:none;position:relative;background:var(--fundo);color:var(--claro);display:grid;gap:10px;padding:8px max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#ctl>*{display:none;min-width:0;min-height:0}
+#ctl>#zA,.total #ctl>#zB{display:grid}body:not(.total) #ctl>#direita{display:grid}
+.zona{position:relative;place-items:center;touch-action:none}
+#zA{grid-area:a}#zB{grid-area:b}#direita{grid-area:d;place-items:center}#jE{grid-area:e}#jD{grid-area:f}#poses{grid-area:p}#ctl>#barra{grid-area:c;display:flex}
+.pad{--l:min(var(--dir),44vw);position:relative;width:var(--l);height:var(--l);border-radius:50%;flex:none;pointer-events:none;background:var(--base)}
+#pA{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23a9adb6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M44 14l6-6 6 6M44 86l6 6 6-6M14 44l-6 6 6 6M86 44l6 6-6 6'/%3E%3C/svg%3E")}
+.pad i{position:absolute;left:50%;top:50%;width:48%;height:48%;margin:-24%;border-radius:50%;background:var(--claro);color:var(--tinta);display:grid;place-items:center;font:600 16px/1 Saira,system-ui,sans-serif}.pad.on i{background:var(--cor)}
+.pad span{position:absolute;font-size:13px;line-height:1;color:var(--apagado)}.pad span:nth-of-type(1){top:8%;left:0;right:0;text-align:center}.pad span:nth-of-type(2){bottom:8%;left:0;right:0;text-align:center}.pad span:nth-of-type(3){left:4%;top:calc(50% - 7px)}.pad span:nth-of-type(4){right:4%;top:calc(50% - 7px)}
+#pB{--l:min(var(--dir),36vw)}
+#bAcao{--l:min(var(--dir),42vw);width:var(--l);height:var(--l);border-radius:50%;font-size:clamp(21px,6vw,27px);font-weight:700;padding:0 6px;background:var(--cor);color:#1f2227;touch-action:none;transition:background .15s,color .15s}
 #bAcao[data-k=off]{background:var(--base);color:var(--apagado)}#bAcao[data-k=meio]{background:var(--claro)}#bAcao[data-k=para]{background:none;color:var(--claro);box-shadow:inset 0 0 0 4px var(--claro)}
-#bAcao:active{filter:none;transform:scale(.95)}
-/* braço à mão, só para quem pedir no menu */
-.manual #bAcao{display:none}.manual #mao{display:grid;gap:8px;justify-items:center;align-content:center;width:100%}
-#segura{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:min(100%,220px)}#segura button{background:var(--base);color:var(--claro);padding:4px;touch-action:none}#segura button.on{background:var(--cor);color:#1f2227}
-.manual #ctl{height:clamp(270px,44dvh,340px)}.manual #zB .pad{--l:min(34vw,150px,22dvh)}
+#bAcao:active{filter:none;transform:scale(.96)}
+/* a chave Automático / Total */
+#barra{align-items:center;justify-content:space-between;gap:8px}#barra .lado{display:flex;align-items:center;gap:8px;min-width:0}#barra .lado>p{white-space:nowrap;font-size:16px}#barra .conta{font-size:22px}#ctl .bCam,#ctl .bMenu{background:var(--base);color:var(--claro);padding:4px 12px}
+#chave{position:relative;display:grid;grid-template-columns:1fr 1fr;flex:none;background:var(--base);border-radius:13px;padding:3px}
+#chave::before{content:"";position:absolute;left:3px;top:3px;bottom:3px;width:calc(50% - 3px);border-radius:10px;background:var(--claro);transition:transform .22s cubic-bezier(.3,1.2,.5,1)}.total #chave::before{transform:translateX(100%)}
+#chave button{position:relative;background:none;color:var(--claro);min-height:42px;padding:4px 12px;transition:color .15s}#chave button[aria-pressed=true]{color:var(--tinta)}
+/* juntas */
+.total #ctl>.juntas{display:grid;grid-template-rows:1fr 1fr;gap:10px}.junta{display:grid;grid-template-rows:auto minmax(44px,1fr);gap:4px;min-height:0}
+.junta p{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font-size:14px;line-height:1.1;white-space:nowrap}.junta b{font-weight:600}.junta output{color:var(--apagado);font-variant-numeric:tabular-nums}
+.junta div{display:grid;grid-template-columns:1fr 1fr;gap:5px;min-height:0}.junta button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;min-width:0;padding:3px 0;background:var(--base);color:var(--claro);font-size:13px;line-height:1;touch-action:none}
+.junta svg{width:24px;height:24px;flex:0 1 24px;min-height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.junta button.dica{background:var(--claro);color:var(--tinta)}.junta button.on{background:var(--cor);color:#1f2227;filter:none}
+/* posições prontas, com o desenho do braço em cada uma */
+.total #ctl>#poses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#poses button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--base);color:var(--claro);padding:5px 2px;font-size:14px;min-height:46px;min-width:0}
+#poses svg{width:62px;height:35px;flex:none}#poses path,#vivo path{fill:none;stroke:var(--claro);stroke-width:34;stroke-linecap:round;stroke-linejoin:round}#poses .fina,#vivo .fina{stroke-width:20}.corpo rect{fill:#7d828e}.corpo circle{fill:#5a5f6b;stroke:var(--base);stroke-width:14}
+#poses .sel{background:var(--claro);color:var(--tinta)}#poses .sel path{stroke:var(--tinta)}#poses .sel .corpo circle{stroke:var(--claro)}#poses .vai{background:var(--cor);color:#1f2227}#poses .vai path{stroke:#1f2227}#poses .vai .corpo circle{stroke:var(--cor)}
+/* o braço ao vivo: a junta que se mexe fica laranja */
+#vivo{overflow:visible}#vivo path{stroke-width:30}#vivo .corpo circle{stroke:var(--fundo)}#vivo>circle{fill:var(--fundo);stroke:var(--claro);stroke-width:11}#vivo .o{fill:#7d828e;stroke:none}#vivo path.quente{stroke:var(--cor)}#vivo circle.quente{fill:var(--cor);stroke:var(--cor)}#vivo rect.quente{fill:var(--cor)}
 /* ---- menu */
 #menu{position:fixed;inset:0;z-index:9;background:#0009;display:grid;place-items:center;padding:16px}
 #menu>div{display:grid;gap:8px;width:min(100%,360px);max-height:100%;overflow:auto;background:var(--papel);border-radius:16px;padding:14px}#menu button,#menu .bt{background:var(--suave);color:var(--tinta);min-height:50px;width:100%}#menu .fecha{background:var(--tinta);color:var(--papel)}
-/* ---- celular deitado, com a pista: controles por cima */
-@media (orientation:landscape) and (max-height:560px){
- body[data-modo=toque] #ctl{position:absolute;inset:0;height:auto;background:none;pointer-events:none;align-items:end}body[data-modo=toque] #ctl .zona,body[data-modo=toque] #ctl button{pointer-events:auto}
- body[data-modo=toque] #zA{width:min(46%,360px);height:74dvh;place-items:end start;padding:0 0 14px 10px}body[data-modo=toque] #direita{place-items:end;padding:0 10px 14px 0}
- body[data-modo=toque] .pad{--l:min(46dvh,170px);background:#1f2227b8}body[data-modo=toque] #bAcao{--l:min(40dvh,150px);font-size:22px}body[data-modo=toque] #bAcao[data-k=off]{background:#1f2227b8;color:#fff}
- body[data-modo=toque].manual #mao{justify-items:end}#aviso{max-width:42%}
- #menu>div{grid-template-columns:1fr 1fr;width:min(100%,560px)}
-}
+/* ---- tudo no celular, em pé: pista em cima, controles embaixo */
+body[data-modo=toque] #barra{justify-content:center}body[data-modo=toque] #barra .lado{display:none}body[data-modo=toque] #topo{flex-direction:column}body[data-modo=toque] #topo .bCam{display:inline-grid;order:2}
+body[data-modo=toque] #ctl{grid-template:"c c" auto "a d" var(--dir)/minmax(0,1fr) minmax(0,1fr)}
+body[data-modo=toque].total #ctl{--dir:clamp(120px,21dvh,180px);gap:8px;grid-template:"c c c" auto "p p p" auto "e b f" clamp(142px,23dvh,190px) "a a a" var(--dir)/minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)}body[data-modo=toque] #poses svg{width:46px;height:26px}
 /* ---- só controles: a pista está no computador */
 body[data-modo=controle] #tela{display:none}
-body[data-modo=controle] #ctl{flex:1;height:auto;grid-template-rows:auto minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"b b" "m m" "a d";padding-top:max(12px,env(safe-area-inset-top))}
-body[data-modo=controle] #barra{grid-area:b;display:flex;justify-content:space-between;align-items:center;padding:0 8px;font-size:17px}body[data-modo=controle] #barra .conta{font-size:24px}#barra button{background:var(--base);color:var(--claro)}
-body[data-modo=controle] #bussola{grid-area:m;display:grid;justify-items:center;align-content:center;gap:4px;text-align:center;background:none;padding:0}
-body[data-modo=controle] #bussola svg{width:min(32vw,17dvh);height:min(32vw,17dvh)}body[data-modo=controle] #bussola b{font-size:30px;margin-top:10px}body[data-modo=controle] #bussola span{font-size:20px}
-body[data-modo=controle] #zA{grid-area:a}body[data-modo=controle] #direita{grid-area:d}
-body[data-modo=controle] .pad,body[data-modo=controle] #bAcao{--l:min(43vw,200px)}
-body[data-modo=controle] #recado{grid-area:m;align-self:end;justify-self:center;display:block;opacity:0;transition:opacity .18s;background:var(--claro);color:var(--tinta);border-radius:12px;padding:9px 16px;font-weight:600;text-align:center;max-width:92%;pointer-events:none;z-index:2}body[data-modo=controle] #recado.vis{opacity:1}
-body[data-modo=controle]:not(.ligado) :is(#bussola,#zA,#direita,#recado){display:none}
-body[data-modo=controle]:not(.ligado) #ligando{grid-area:m/m/d/d;display:grid;align-content:center;justify-items:center;gap:22px;padding:0 16px;text-align:center;font-size:19px}#ligando p{max-width:32ch}
+body[data-modo=controle] #ctl{flex:1;min-height:0;padding-top:max(10px,env(safe-area-inset-top))}
+body[data-modo=controle] #recado{position:absolute;z-index:3;left:0;right:0;top:calc(66px + env(safe-area-inset-top));margin:0 auto;width:fit-content;display:block;opacity:0;transition:opacity .18s;background:var(--claro);color:var(--tinta);border-radius:12px;padding:9px 16px;font-weight:600;text-align:center;max-width:92%;pointer-events:none}body[data-modo=controle] #recado.vis{opacity:1}
+#mini,#bussola #vivo{display:none}
+body[data-modo=controle] #ctl>#bussola{grid-area:m;display:grid;justify-items:center;align-content:center;gap:4px;text-align:center;background:none;padding:0}
+#bussola .seta{width:min(30vw,15dvh);height:min(30vw,15dvh)}#bussola b{font-size:28px;margin-top:8px}#bussola span{font-size:19px}
+#bussola.auto .seta{display:none}#bussola.auto #vivo{display:block;width:min(56vw,30dvh);height:min(40vw,21dvh)}
+body[data-modo=controle].ligado #ctl>#bCam2{display:inline-grid;min-height:44px;grid-area:m;place-self:start end}body[data-modo=controle] #barra .bCam{display:none}
+body[data-modo=controle] #ctl{grid-template:"c" auto "m" minmax(0,1fr) "d" clamp(84px,16dvh,124px) "a" calc(var(--dir) + 14px)/minmax(0,1fr)}
+body[data-modo=controle] #bAcao{width:min(100%,360px);height:100%;border-radius:26px}
+body[data-modo=controle].total #ctl{grid-template:"c c c" auto "m m m" minmax(0,1fr) "p p p" auto "e b f" clamp(150px,27dvh,215px) "a a a" calc(var(--dir) + 14px)/minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr)}
+body[data-modo=controle].total #bussola{grid-template:"v s t" minmax(0,1fr)/minmax(0,1fr) auto auto;gap:4px 9px;align-content:stretch;overflow:hidden}.total #bussola #vivo{display:block;grid-area:v;width:100%;height:100%;max-height:21dvh;min-height:0}.total #bussola .seta{grid-area:s;width:40px;height:40px;align-self:end;margin-bottom:4px}.total #bussola p{grid-area:t;align-self:end;text-align:left;padding-right:4px}.total #bussola b{font-size:20px;margin-top:0}.total #bussola span{font-size:16px}
+.total #bussola.auto .seta{display:block}.total #bussola.auto #vivo{width:100%;height:100%}
+body[data-modo=controle]:not(.ligado) #ctl{grid-template:"c" auto "m" minmax(0,1fr)/minmax(0,1fr)}body[data-modo=controle]:not(.ligado) #ctl>:not(#barra,#ligando),body[data-modo=controle]:not(.ligado) #barra :is(#mini,.lado p,#chave,.bCam){display:none}body[data-modo=controle]:not(.ligado) #barra{justify-content:flex-end}
+body[data-modo=controle]:not(.ligado) #ctl>#ligando{grid-area:m;display:grid;align-content:center;justify-items:center;gap:22px;padding:0 16px;text-align:center;font-size:19px}#ligando p{max-width:32ch}
 #fCod{display:grid;grid-template-columns:minmax(0,170px) auto;gap:8px;justify-content:center}#fCod label{grid-column:1/-1;font-size:15px;color:var(--apagado)}#cod{font:700 26px/1 Saira,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;min-height:54px;width:100%;border:0;border-radius:10px;background:var(--claro);color:var(--tinta);padding:4px 12px;text-align:center;user-select:text;-webkit-user-select:text}#cod::placeholder{color:#a8a39a}#fCod button{background:var(--cor);color:#1f2227}
+@media (max-height:600px) and (orientation:portrait){body[data-modo=controle].total #ctl>:is(#bussola,#bCam2){display:none}body[data-modo=controle].total #ctl{grid-template-rows:auto 0 auto minmax(0,1.1fr) minmax(0,1fr)}}
+@media (max-width:379px){#chave button{padding:4px 8px;font-size:15px}#ctl .bMenu{padding:4px 9px}#barra .lado>p span{display:none}.junta p{font-size:13px;letter-spacing:-.01em}.junta div{gap:4px}}
+@media (max-width:460px){#barra .lado>p span{display:none}}
+/* ---- celular deitado */
 @media (orientation:landscape) and (max-height:560px){
- body[data-modo=controle] #ctl{grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1.15fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"b b b" "a m d";padding-top:8px}
- body[data-modo=controle] .pad{--l:min(66dvh,29vw,230px)}body[data-modo=controle] #bAcao{--l:min(60dvh,27vw,210px)}
- body[data-modo=controle] #bussola svg{width:min(26dvh,96px);height:min(26dvh,96px)}body[data-modo=controle] #bussola b{font-size:23px;margin-top:6px}body[data-modo=controle] #bussola span{font-size:17px}
- body[data-modo=controle]:not(.ligado) #ligando{grid-area:2/1/3/4;gap:12px;font-size:17px}#ligando p{max-width:60ch}body[data-modo=controle] #recado{align-self:start;font-size:15px}
- body[data-modo=controle].manual #mao{grid-template-columns:auto auto;align-items:center;justify-content:center}body[data-modo=controle].manual #segura{grid-template-columns:96px}body[data-modo=controle].manual #zB .pad{--l:min(56dvh,20vw)}body[data-modo=controle].manual #zA .pad{--l:min(60dvh,24vw)}
+ #menu>div{grid-template-columns:1fr 1fr;width:min(100%,560px)}#aviso{max-width:42%}
+ body[data-modo=controle] #ctl{--dir:min(64dvh,28vw,230px);gap:8px 12px;grid-template:"c c c" auto "a m d" minmax(0,1fr)/minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1.15fr)}
+ body[data-modo=controle] #barra .bCam{display:inline-grid}body[data-modo=controle].ligado #ctl>#bCam2{display:none}body[data-modo=controle] #recado{top:62px;font-size:15px}
+ body[data-modo=controle].ligado #barra{display:grid;grid-template-columns:1fr auto 1fr}#barra .lado:last-child{justify-content:flex-end}
+ body[data-modo=controle] #bAcao{width:min(var(--dir),58dvh);height:min(var(--dir),58dvh);border-radius:50%;font-size:25px}
+ #bussola .seta{width:min(25dvh,96px);height:min(25dvh,96px)}#bussola b{font-size:23px;margin-top:4px}#bussola span{font-size:17px}#bussola.auto #vivo{width:min(24vw,200px);height:min(36dvh,140px)}
+ body[data-modo=controle].total #ctl{gap:8px 14px;grid-template:"c c c c c" auto "a e b f p" minmax(0,1fr)/minmax(0,1.25fr) minmax(0,.98fr) minmax(0,1.22fr) minmax(0,.98fr) minmax(0,1.04fr)}
+ body[data-modo=controle].total #ctl>#bussola{display:none}body[data-modo=controle].total #mini{display:flex;background:none;padding:0;gap:8px}#mini .seta{width:28px;height:28px}#mini p{display:flex;gap:7px;align-items:baseline}#mini b{font-size:17px}#mini span{font-size:15px}.total #barra .lado>p span{display:none}
+ body[data-modo=controle].total #pA{--l:min(62dvh,100%,21vw)}body[data-modo=controle].total #pB{--l:min(62dvh,20vw)}
+ body[data-modo=controle].total #ctl>#poses{grid-template-columns:none;grid-template-rows:repeat(4,minmax(0,1fr))}body[data-modo=controle].total #poses button{flex-direction:row;justify-content:flex-start;gap:6px;min-height:0;padding:2px 6px;white-space:nowrap}body[data-modo=controle] #poses svg{width:clamp(30px,4.6vw,46px);height:26px;flex:none}
+ /* com a pista atrás: controles por cima, sem fundo */
+ body[data-modo=toque] #ctl,body[data-modo=toque].total #ctl{--dir:min(50dvh,170px);position:absolute;inset:0;background:none;pointer-events:none;grid-template:"c c" auto "a d" minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);padding-top:12px}
+ body[data-modo=toque] #ctl :is(button,#chave,.zona){pointer-events:auto}body[data-modo=toque] #barra{pointer-events:none}body[data-modo=toque] #zA{width:min(100%,330px);place-items:end start}body[data-modo=toque] #direita{place-items:end}
+ body[data-modo=toque] :is(.pad,#bAcao[data-k=off],.junta button:not(.on,.dica),#poses button:not(.sel,.vai),#chave){background-color:#1f2227c4}body[data-modo=toque] #bAcao{--l:min(44dvh,150px);font-size:22px}body[data-modo=toque] #bAcao[data-k=off]{color:#fff}body[data-modo=toque] .pad span{color:#fff}
+ body[data-modo=toque].total #ctl{grid-template:"c c c c c" auto "a e p f b" minmax(0,1fr)/min(46dvh,140px) min(15vw,112px) minmax(0,1fr) min(15vw,112px) min(46dvh,140px);align-items:end}body[data-modo=toque].total :is(#pA,#pB){--l:min(44dvh,136px)}body[data-modo=toque].total #ctl>.juntas{height:min(58dvh,172px)}body[data-modo=toque].total :is(#zA,#zB){width:auto;height:min(60dvh,190px);place-items:end center}
+ body[data-modo=toque] .junta p{background:#1f2227c4;border-radius:7px;padding:3px 6px}body[data-modo=toque] .junta output{color:#fff}body[data-modo=toque] #poses svg{display:none}body[data-modo=toque] #topo{flex-direction:row}body[data-modo=toque] #topo .bCam{order:0}
+ body[data-modo=toque].total #aviso{bottom:auto;top:70px}
 }
+/* ---- a visão da garra, na tela do computador */
+#olho{position:absolute;right:20px;top:78px;width:clamp(200px,26%,400px);aspect-ratio:4/3;border:5px solid var(--tinta);pointer-events:none}#olho span{position:absolute;left:0;top:0;background:var(--tinta);color:var(--papel);font-size:15px;font-weight:600;line-height:1;padding:3px 10px 8px 5px}
 /* ---- computador */
 body[data-modo=pc] #ctl,body[data-modo=tela] #ctl,body[data-modo=pc] #topo .bMenu,body[data-modo=tela] #topo .bMenu,body[data-modo=pc] .missao em,body[data-modo=tela] .missao em{display:none}
 body[data-modo=pc] #pc,body[data-modo=tela] #pc{display:block}body[data-modo=pc] #topo :is(.bCam,.bRec,.bt,#bPar),body[data-modo=tela] #topo :is(.bCam,.bRec,.bt){display:inline-grid}
@@ -88,4 +122,4 @@ body[data-modo=pc] #aviso,body[data-modo=tela] #aviso{bottom:auto;top:108px;font
 }
 .embutido .bt{display:none!important}
 @media (max-height:460px){.embutido #parear{left:auto!important;width:300px!important;padding:8px 12px 8px 8px;font-size:14px}.embutido #qr{width:96px;height:96px}.embutido #parCod{display:none}}
-@media (prefers-reduced-motion:reduce){#aviso,#recado,.missao svg{transition:none!important}}
+@media (prefers-reduced-motion:reduce){#aviso,#recado,.seta{transition:none!important}}

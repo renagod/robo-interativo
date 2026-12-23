@@ -11,9 +11,9 @@ Braço de seis juntas sobre quatro rodas com suspensão, para andar em asfalto, 
 
 1. Abra o simulador no computador.
 2. Aponte a câmera do celular para o código que aparece na tela.
-3. O celular vira o controle: uma alavanca para dirigir e um botão que pega e entrega os objetos. A pista fica no computador.
+3. O celular vira o controle: uma alavanca dirige, e uma chave alterna entre o braço automático, com um botão que pega e entrega, e o controle total de cada junta. A pista fica no computador.
 
-O controle é compartilhado: a pessoa dirige e decide, e o robô cuida dos movimentos finos do braço. O controle completo continua disponível, no Menu do celular ou no teclado.
+O controle é compartilhado: a pessoa dirige e decide, e o robô cuida dos movimentos finos do braço. O controle completo continua disponível, na chave do celular ou no teclado. No controle total, o computador mostra também a câmera da garra.
 
 Também funciona só no celular, ou só no computador.
 
