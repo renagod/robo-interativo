@@ -2,7 +2,7 @@
 
 Braço de seis juntas sobre quatro rodas com suspensão, para andar em asfalto, cascalho e terreno esburacado e pegar objetos pelo caminho.
 
-- **Página do projeto, com 17 quadros interativos:** https://renagod.github.io/robo-interativo/
+- **Página do projeto, com 18 quadros interativos:** https://renagod.github.io/robo-interativo/
 - **Simulador:** https://renagod.github.io/robo-interativo/simulador/
 
 ![Robô pegando um objeto no simulador](img/simulador.jpg)
@@ -13,7 +13,9 @@ Braço de seis juntas sobre quatro rodas com suspensão, para andar em asfalto, 
 2. Aponte a câmera do celular para o código que aparece na tela.
 3. O celular vira o controle: uma alavanca para dirigir e um botão que pega e entrega os objetos. A pista fica no computador.
 
-Também funciona só no celular, ou só no computador com o teclado.
+O controle é compartilhado: a pessoa dirige e decide, e o robô cuida dos movimentos finos do braço. O controle completo continua disponível, no Menu do celular ou no teclado.
+
+Também funciona só no celular, ou só no computador.
 
 A ligação entre os aparelhos é direta (WebRTC). O serviço público do [PeerJS](https://peerjs.com) é usado só para um aparelho encontrar o outro.
 

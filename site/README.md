@@ -12,7 +12,7 @@ A página cabe em uma tela no computador: abas e carrossel embaixo, quadro no ce
 
 ## Acrescentar um quadro
 
-1. Em `dados.js`, copie um item de `QUADROS` e troque os textos. Os tipos de quadro prontos são `modelo`, `garra`, `ombro`, `suspensao`, `aberto`, `simulador`, `terreno`, `tomba`, `barras`, `pontos`, `desenho`, `app`, `protecoes`, `lista`, `arquivos` e `ficha`.
+1. Em `dados.js`, copie um item de `QUADROS` e troque os textos. Os tipos de quadro prontos são `modelo`, `garra`, `ombro`, `suspensao`, `aberto`, `simulador`, `terreno`, `tomba`, `barras`, `pontos`, `desenho`, `app`, `protecoes`, `lista`, `partilha`, `arquivos` e `ficha`.
 2. Coloque a miniatura em `img/quadros/`, com o `id` do quadro como nome.
 
 ## Atalhos
