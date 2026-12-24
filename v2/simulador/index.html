@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Pilote o braço robótico móvel, versão 2 · Simulador 3D</title>
+<meta name="description" content="Simulador 3D da versão 2: rodas que esterçam, giro no lugar e diagonal, num circuito com cascalho, buracos e rampa. O celular é o controle.">
+<meta property="og:title" content="Pilote o braço robótico móvel, versão 2">
+<meta property="og:description" content="Simulador 3D com o celular como controle.">
+<meta property="og:image" content="https://renagod.github.io/robo-interativo/v2/img/simulador.jpg">
+<meta name="theme-color" content="#1f2227">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<script type="importmap">{"imports":{"three":"../../lib/three.module.min.js","cannon-es":"../../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=2","./sala.js":"./sala.js?v=2","./mundo.js":"./mundo.js?v=2","./cena.js":"./cena.js?v=2","./fisica.js":"./fisica.js?v=2","./materiais.js":"./materiais.js?v=2","./colisao.js":"./colisao.js?v=2","./efeitos.js":"./efeitos.js?v=2","./som.js":"./som.js?v=2","./pista.js":"./pista.js?v=2","./regras.js":"./regras.js?v=2","./robo.js":"./robo.js?v=2"}}</script>
+<script>
+// Baixa a pista toda ao mesmo tempo, em vez de um arquivo descobrir o outro. O celular aberto pelo código QR é só o controle: não precisa dela
+if(!(/^#[a-z0-9]{5}$/i.test(location.hash)&&(matchMedia('(pointer:coarse)').matches||/[?&]controle/.test(location.search)))){
+ const poe=(rel,como,lista)=>lista.forEach(h=>{const l=document.createElement('link');l.rel=rel;if(como)l.as=como;if(como==='fetch')l.crossOrigin='';l.href=h;document.head.append(l)});
+ poe('modulepreload','',['../../lib/three.module.min.js','../../lib/three.core.min.js','../../lib/cannon-es.js','mundo.js?v=2','cena.js?v=2','materiais.js?v=2','colisao.js?v=2','fisica.js?v=2','pista.js?v=2','regras.js?v=2','efeitos.js?v=2','som.js?v=2','robo.js?v=2']);
+ poe('preload','fetch',['texturas/asfalto.webp','texturas/areia.webp','texturas/concreto.webp','texturas/veio.webp']);poe('preload','image',['texturas/chao.webp','texturas/chao-mascara.webp'])}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css?v=2">
+</head>
+<body data-modo="toque">
+<main id="tela">
+  <canvas id="cv" aria-label="Pista 3D com o robô"></canvas>
+  <div id="placar">
+    <p><b class="conta">0/4</b><span id="tMissao">entregues</span></p>
+    <p><b id="volta">0:00,0</b><span id="melhor">volta</span></p>
+    <p><b id="vel">0,0</b><span>km/h</span></p>
+  </div>
+  <div class="missao" id="alvo"><svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 26H31v18H17V26H7z"/></svg><p><b>Melancia</b><span></span></p><em class="conta">0/4</em></div>
+  <div id="topo">
+    <button class="bCam" type="button">Câmera</button>
+    <button class="bRec" type="button">Recomeçar</button>
+    <button class="bSom" type="button">Som ligado</button>
+    <a class="bt" href="../">Projeto</a>
+    <button id="bTec" type="button" aria-expanded="false" aria-controls="teclas">Teclas</button>
+    <button id="bPar" type="button" aria-pressed="false">Parar</button>
+    <button class="bMenu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+  <div id="olho" hidden><span>Câmera da garra</span></div>
+  <section id="fim" role="status" hidden><h2>Tudo entregue!</h2><p id="fTempo"></p><p id="fNota"></p><button class="bRec" type="button">Jogar de novo</button></section>
+  <p id="parado" hidden>Robô parado. Aperte Espaço ou clique em Liberar.</p>
+  <p id="aviso" role="status" aria-live="polite"></p>
+  <div id="carrega"><p>Montando a pista…</p><div class="barra"><i></i></div></div>
+  <section id="pc" aria-label="Controles do computador">
+    <div id="teclas">
+      <p class="forte"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> dirigir</p>
+      <p><kbd>A</kbd><kbd>D</kbd> sozinhas: gira no lugar</p>
+      <p><kbd>V</kbd> curva ou diagonal</p>
+      <p class="forte"><kbd>Enter</kbd> <span id="tEnter">pegar</span></p>
+      <details><summary>Braço à mão</summary>
+        <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> mover</p>
+        <p><kbd>R</kbd><kbd>F</kbd> estender, recolher</p>
+        <p><kbd>Q</kbd><kbd>E</kbd> abrir, fechar garra</p>
+        <p><kbd>1</kbd> guardar <kbd>2</kbd> pegar do chão</p>
+        <p><kbd>3</kbd> pegar em pé <kbd>4</kbd> alcançar</p>
+        <p><kbd>T</kbd><kbd>G</kbd> inclinar <kbd>Z</kbd><kbd>X</kbd> girar a mão</p>
+      </details>
+      <p><kbd>C</kbd> câmera <kbd>M</kbd> som <kbd>Espaço</kbd> parar</p>
+    </div>
+    <div id="parear"><div id="qr" hidden></div><div><strong>Pilote pelo celular</strong><p id="parTxt">Preparando o código…</p><p id="parCod" hidden>Câmera não leu? Abra este site no celular, toque em Menu e digite <b></b></p></div></div>
+  </section>
+</main>
+<section id="ctl" aria-label="Controle do robô">
+  <header id="barra">
+    <div class="lado"><p><b class="conta">0/4</b><span> entregues</span></p><div class="missao" id="mini"><svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 26H31v18H17V26H7z"/></svg><p><b>Melancia</b><span></span></p></div></div>
+    <div id="chave" role="group" aria-label="Modo do braço"><button type="button" data-total="0" aria-pressed="true">Automático</button><button type="button" data-total="1" aria-pressed="false">Total</button></div>
+    <div class="lado"><button class="bCam" type="button">Câmera</button><button class="bMenu" type="button" aria-expanded="false" aria-controls="menu">Menu</button></div>
+  </header>
+  <div id="ligando"><p id="rTxt" role="status">Conectando ao computador…</p>
+    <form id="fCod" hidden><label for="cod">Código do computador</label><input id="cod" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="ABCDE"><button type="submit">Conectar</button></form></div>
+  <div class="missao" id="bussola"><svg id="vivo" viewBox="-300 -600 860 620" role="img" aria-label="Posição do braço agora"></svg><svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 26H31v18H17V26H7z"/></svg><p><b>Melancia</b><span></span></p></div>
+  <button class="bCam" id="bCam2" type="button">Câmera</button>
+  <p id="recado" role="status"></p>
+  <div id="poses" role="group" aria-label="Posições prontas do braço"></div>
+  <div class="juntas" id="jE"></div>
+  <div class="zona" id="zB"><div class="pad" id="pB" role="application" tabindex="0" aria-label="Alavanca do braço: gira para os lados, sobe e desce. Use as teclas de seta."><span>sobe</span><span>desce</span><span>gira</span><span>gira</span><i>Braço</i></div></div>
+  <div class="juntas" id="jD"></div>
+  <div id="direita"><button type="button" id="bAcao" data-k="off">Pegar</button></div>
+  <div class="zona" id="zA"><div class="pad" id="pA" role="application" tabindex="0" aria-label="Alavanca para dirigir. Só para os lados, gira no lugar. Use as teclas de seta."><i>Dirigir</i></div><button class="bDi" type="button" aria-pressed="false" aria-label="Jeito de virar">Curva</button></div>
+</section>
+<div id="menu" hidden>
+  <div role="dialog" aria-label="Menu">
+    <button class="bCam" type="button">Trocar câmera</button>
+    <button class="bRec" type="button">Recomeçar</button>
+    <button class="bSom" type="button">Som ligado</button>
+    <button id="bUsa" type="button">Usar só como controle do computador</button>
+    <button id="bSai" type="button">Sair do controle</button>
+    <a class="bt" href="../">Ver o projeto</a>
+    <button class="fecha" type="button">Voltar</button>
+  </div>
+</div>
+<script src="../../lib/peerjs.min.js"></script>
+<script src="../../lib/qrcode.js"></script>
+<script type="module" src="app.js?v=2"></script>
+</body>
+</html>

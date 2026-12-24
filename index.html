@@ -16,8 +16,8 @@
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@72..100,450..800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="site/estilo.css?v=12240930">
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","./site/dados.js":"./site/dados.js?v=12240930","./site/palcos.js":"./site/palcos.js?v=12240930","./site/motor.js":"./site/motor.js?v=12240930","./simulador/cena.js":"./simulador/cena.js?v=12240930","./simulador/fisica.js":"./simulador/fisica.js?v=12240930","./simulador/materiais.js":"./simulador/materiais.js?v=12240930","./simulador/pista.js":"./simulador/pista.js?v=12240930","./simulador/regras.js":"./simulador/regras.js?v=12240930","./simulador/robo.js":"./simulador/robo.js?v=12240930"}}</script>
+<link rel="stylesheet" href="site/estilo.css?v=12241400">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","./site/dados.js":"./site/dados.js?v=12241400","./site/palcos.js":"./site/palcos.js?v=12241400","./site/motor.js":"./site/motor.js?v=12241400","./simulador/cena.js":"./simulador/cena.js?v=12241400","./simulador/fisica.js":"./simulador/fisica.js?v=12241400","./simulador/materiais.js":"./simulador/materiais.js?v=12241400","./simulador/pista.js":"./simulador/pista.js?v=12241400","./simulador/regras.js":"./simulador/regras.js?v=12241400","./simulador/robo.js":"./simulador/robo.js?v=12241400"}}</script>
 </head>
 <body>
 <div class="app" id="app">
@@ -27,12 +27,14 @@
       <span class="brand-text"><b data-i="nome"></b><small><span class="r-full" data-i="papel"></span><span class="r-short" data-i="papelCurto"></span></small></span>
     </a>
     <div class="top-actions">
+      <a class="pill versao" href="v2/"><span class="r-full" data-i="versao"></span><span class="r-short" data-i="versaoCurta"></span></a>
       <a class="pill pilotar" href="simulador/"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><span data-i="pilotar"></span></a>
       <button type="button" class="pill" id="btnSearch" title="Ctrl+K"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><span data-i="search"></span><kbd>Ctrl K</kbd></button>
       <button type="button" class="pill" id="btnPlay" title="P"><svg viewBox="0 0 24 24" class="i-play"><path d="M8 5v14l11-7z"/></svg><svg viewBox="0 0 24 24" class="i-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span data-i="present"></span></button>
       <button type="button" class="pill icon-only" id="btnTheme" title="Tema"><svg viewBox="0 0 24 24" class="i-moon"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg viewBox="0 0 24 24" class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button>
       <button type="button" class="pill lang" id="btnLang" title="L" aria-label="Português / English"><span>PT</span><span>EN</span></button>
     </div>
+    <a class="faixa-versao" href="v2/"><span data-i="versao"></span> →</a>
   </header>
   <aside class="profile" id="profile">
     <p class="bio" data-i="bio"></p>
@@ -64,6 +66,6 @@
   </nav>
 </div>
 <div class="palette" id="palette" hidden><div class="palette-box"><input id="paletteInput" autocomplete="off" spellcheck="false" aria-label="Buscar"><ul id="paletteList"></ul><p class="palette-help" data-i="help"></p></div></div>
-<script type="module" src="site/app.js?v=12240930"></script>
+<script type="module" src="site/app.js?v=12241400"></script>
 </body>
 </html>

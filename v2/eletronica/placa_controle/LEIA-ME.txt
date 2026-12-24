@@ -1,0 +1,58 @@
+PLACA DE CONTROLE - BRACO ROBOTICO MOVEL (revisao 3, 24/12/2026, para o robo versao 2)
+
+placa_controle.kicad_pro   projeto do KiCad 7 (abra este)
+placa_controle.kicad_sch   esquema
+placa_controle.kicad_pcb   placa, 96 x 53 mm, 2 camadas
+(a placa em 3D esta no pacote da versao 1)
+gerber/                    arquivos de fabricacao e furacao (compacte a pasta e envie ao fabricante)
+diagrama_de_ligacao.pdf    como ligar tudo no robo
+lista_de_componentes.csv   componentes
+posicoes.csv               posicoes para montagem automatica
+
+PINOS DO ESP32
+36 tensao da bateria      39 botao de parada        34/35 encoder frente direita
+32/33 encoder frente esq. 23/19 encoder tras dir.   18/17 encoder tras esquerda
+25/26 motores direitos    27/14 motores esquerdos   13 libera os drivers
+21/22 I2C (SDA/SCL)       16 libera os servos       4 liga os reles das rodas
+5/2 sonar (TRIG/ECHO)     15 LED de estado
+Servos do braco (PCA9685 da placa, 0x40): 0 base, 1 ombro, 2 cotovelo, 3 punho, 4 giro, 5 garra, 6 reserva
+Servos da direcao (modulo PCA9685 pronto, 0x41, em J20): 0 frente direita, 1 frente esquerda, 2 tras direita, 3 tras esquerda
+
+O QUE MUDOU DA REVISAO 2 PARA A 3
+O pino do meio de J7 (cotovelo) nao tem mais 6 V, porque o servo novo do cotovelo trabalha em 12 V. O resto e igual.
+
+ENERGIA
+Bateria 3S 5000 mAh -> fusivel de 40 A a menos de 10 cm dela -> fio 12 AWG. Dali saem tres ramos:
+  1. Rodas: fusivel de 25 A -> os dois drivers G2.
+  2. Braco: rele do braco -> caixa de 4 fusiveis de 10 A: ombro, cotovelo, conversor do braco e conversor da direcao.
+  3. Placa: fusivel de 3 A -> J1.
+Cada ramo tem o seu fusivel: uma roda travada nao corta a energia que segura o braco.
+Ombro e cotovelo (J6 e J7) recebem 12 V pela caixa de fusiveis. Nos conectores da placa vao so o sinal e o GND.
+Conversor do braco (6 V, 20 A) -> J12: base, punho, giro e garra.
+Conversor da direcao (6 V, 20 A) -> direto aos quatro servos da direcao, por uma barra de ligacao. NAO passe essa corrente pelo modulo PCA9685:
+do modulo sai so o sinal. Una o GND dos dois conversores no ponto comum.
+
+MODULO DA DIRECAO
+PCA9685 pronto de 16 canais. Solde o jumper A0 (endereco 0x41). VCC em 3,3 V, SDA e SCL vem de J20. Deixe V+ sem ligar.
+
+DRIVERS POLOLU G2 18v17 (J13 direita, J14 esquerda)
+fio RPWM -> PWM | fio LPWM -> DIR | EN -> SLP | GND -> GND. NAO ligue o fio de 3,3 V: no G2 esse pino e uma saida.
+
+RELES DAS RODAS, QUE TAMBEM FREIAM (dois, SPDT de 5 pinos, um por lado)
+30 (comum): fio + dos dois motores do lado
+87 (fecha com a bobina ligada): saida OUTA do driver
+87a (fechado com a bobina solta): fio - dos dois motores, junto com a saida OUTB
+85 e 86: bobinas dos dois reles em paralelo, em J4 pinos 1 e 2. Use reles com diodo e respeite a polaridade.
+Botao apertado, celular fora ou placa sem energia: o rele solta, o driver sai do circuito e os motores ficam em curto, o que freia.
+J4 pino 3 e GND: bobina do rele do braco. O botao vermelho nao corta o braco, para ele nao cair.
+
+ANTES DE FABRICAR OU LIGAR
+- Projeto ainda nao montado nem testado: peca a revisao de alguem com experiencia em eletronica.
+- Confira os pinos do driver e do rele na folha de dados de cada um e a polaridade do conector XT60.
+- A alimentacao em J1 precisa de um fusivel em linha de 3 A, perto da bateria.
+- Nao ligue o cabo USB do ESP32 com a bateria ligada.
+- O ESP32 usa soquetes baixos, de 5 mm.
+- Confirme no manual dos servos do ombro e do cotovelo se eles aceitam sinal de 3,3 V.
+- A bateria precisa entregar pelo menos 40 A continuos (8C em 5000 mAh; prefira 20C ou mais).
+- Desligue a chave geral so com o braco dobrado nos batentes: sem energia, ele cai.
+- Carregue a LiPo fora do robo, com carregador balanceador.

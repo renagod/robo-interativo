@@ -2,6 +2,7 @@
 
 Braço de seis juntas sobre quatro rodas com suspensão, para andar em asfalto, cascalho e terreno esburacado e pegar objetos pelo caminho.
 
+- **Versão 2, com rodas que esterçam:** https://renagod.github.io/robo-interativo/v2/ (arquivos em [`v2/`](v2))
 - **Página do projeto, com 18 quadros interativos:** https://renagod.github.io/robo-interativo/
 - **Simulador:** https://renagod.github.io/robo-interativo/simulador/
 

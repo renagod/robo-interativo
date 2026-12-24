@@ -150,3 +150,6 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 }
 @media (max-width:360px){.brand-mark{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.pill.versao{white-space:nowrap;background:var(--am);color:#121317;font-weight:700}.pill.versao .r-short{display:none}.pill.versao .r-full{display:inline}@media (max-width:1250px){.pill.versao .r-full{display:none}.pill.versao .r-short{display:inline}}@media (max-width:1023px){.pill.versao{padding:0 14px}}
+.faixa-versao{display:none}@media (max-width:1023px){.top{flex-wrap:wrap;row-gap:10px}.pill.versao{display:none!important}.faixa-versao{display:flex;justify-content:center;gap:6px;width:100%;order:9;padding:12px;border-radius:14px;background:var(--ink);color:var(--card);font-weight:700;text-decoration:none}}

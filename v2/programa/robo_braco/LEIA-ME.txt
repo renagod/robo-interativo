@@ -1,0 +1,62 @@
+PROGRAMA DO BRAÇO ROBÓTICO MÓVEL, VERSÃO 2 (ESP32)
+
+ARQUIVOS
+robo_braco.ino   abre o projeto no Arduino IDE
+programa.cpp     Wi-Fi, celular, motores, servos, encoders, sonar e testes
+controle.h       regras de movimento e de proteção
+config.h         o que você ajusta: senha do Wi-Fi, pinos, servos e sentidos
+pagina.h         o app do celular, gravado dentro do robô
+
+COMO GRAVAR
+1. No Arduino IDE, instale o pacote "esp32" da Espressif, versão 3.3.x (foi testado com a 3.3.13).
+2. Instale a biblioteca "WebSockets", de Markus Sattler (testado com a 2.7.3).
+3. Em config.h, troque a senha do Wi-Fi.
+4. Escolha a placa "ESP32 Dev Module" e grave pelo USB, com a bateria DESLIGADA.
+
+PRIMEIRO TESTE, ANTES DE MONTAR
+Abra o monitor serial em 115200 e digite "ajuda".
+1. "ver" mostra bateria, botão vermelho, encoders e sonar. Aperte o botão e gire cada roda com a mão para conferir.
+2. Com as rodas fora do chão, digite "bancada" e depois "roda 0 30" (direita) e "roda 1 30" (esquerda).
+   As duas rodas do lado devem girar para a frente e os encoders devem dar números positivos.
+   Se não, troque SENTIDO_MOTOR ou SENTIDO_ENC em config.h.
+3. Com cada servo fora do braço, digite "servo 0 1500", "servo 1 1500" e assim por diante.
+   1500 é o meio do curso. Encaixe cada disco com a junta neste ângulo:
+     base 0 (para a frente) | ombro 90 (braço na vertical) | cotovelo -60 | punho -15 | giro 0 | garra 23 (aberta em cerca de 57 mm)
+4. Servos da direção, com as rodas fora do chão: digite "vira 0 0", "vira 1 0", "vira 2 0" e "vira 3 0"
+   (frente direita, frente esquerda, trás direita, trás esquerda). Encaixe cada disco com a roda reta.
+   Depois "vira 0 30": a roda deve virar para a ESQUERDA do robô, visto de cima. Se virar ao contrário, troque o "sentido" em DIRECAO.
+   Sem esse ajuste, uma roda pode forçar contra o batente.
+5. Se uma junta girar ao contrário, troque o "sentido" dela em config.h.
+Não ligue o USB e a bateria ao mesmo tempo na placa de controle. Para testar com a bateria, grave antes e use o app.
+
+USO
+1. Deixe o braço dobrado nos batentes e só então ligue a chave geral.
+2. No celular, entre no Wi-Fi "Braco-Movel" e abra http://192.168.4.1
+   Se o celular avisar que a rede não tem internet, escolha continuar conectado.
+3. Antes de desligar, toque em "Guardar" e espere o braço deitar nos batentes.
+
+COMO ELE ANDA
+- Alavanca para a frente e para o lado: curva. As quatro rodas apontam para o mesmo centro, então nenhuma arrasta.
+- Só para o lado: para, põe as rodas em círculo e gira no lugar.
+- Botão "Diagonal": as quatro rodas viram juntas, até 35 graus.
+- Parado por 1,5 s, com o braço em movimento ou sem comando: rodas em X, para ele não rolar.
+
+LUZ DE ESTADO
+acesa: pronto | pisca devagar: sem celular | pisca rápido: parado | dois toques: pode desligar
+
+PROTEÇÕES
+- Sem sinal do celular por 0,4 s, as rodas param e o braço segura a posição.
+- Botão vermelho: solta os dois relés, que tiram os motores do circuito e os põem em curto (freio), vira as rodas em X e segura o braço. Para voltar, solte o botão e toque em Liberar no app.
+- O braço não entra em posições em que bateria no chão, no robô ou nele mesmo.
+- Com o peso escolhido no app, nenhum servo passa da metade da força para segurar o braço.
+- Nas curvas, a velocidade cai para o robô não tombar.
+- Módulo da direção sem resposta: as rodas não andam e o app avisa.
+- As rodas perdem força quando o braço faz força ou está esticado.
+- Roda presa por 0,7 s: o motor é solto por 1 s.
+- Bateria abaixo de 10,2 V por 5 s: o robô dobra o braço sozinho e avisa que pode desligar.
+
+O QUE ESTE PROGRAMA NÃO SABE
+- O freio em X depende dos servos da direção e do conversor deles. Sem energia, só a inércia dos motores segura o robô: calce as rodas numa ladeira.
+- Os servos não informam a posição nem a força. Se algo segurar o braço, o robô não percebe.
+- Não deixe a garra apertando com força por muito tempo: o servo esquenta.
+- Ao ligar, ele supõe que o braço está dobrado. Se não estiver, o primeiro movimento é brusco.
