@@ -9,17 +9,17 @@
 <meta property="og:image" content="https://renagod.github.io/robo-interativo/v2/img/simulador.jpg">
 <meta name="theme-color" content="#1f2227">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<script type="importmap">{"imports":{"three":"../../lib/three.module.min.js","cannon-es":"../../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=2","./sala.js":"./sala.js?v=2","./mundo.js":"./mundo.js?v=2","./cena.js":"./cena.js?v=2","./fisica.js":"./fisica.js?v=2","./materiais.js":"./materiais.js?v=2","./colisao.js":"./colisao.js?v=2","./efeitos.js":"./efeitos.js?v=2","./som.js":"./som.js?v=2","./pista.js":"./pista.js?v=2","./regras.js":"./regras.js?v=2","./robo.js":"./robo.js?v=2"}}</script>
+<script type="importmap">{"imports":{"three":"../../lib/three.module.min.js","cannon-es":"../../lib/cannon-es.js","./ligacao.js":"./ligacao.js?v=3","./sala.js":"./sala.js?v=3","./mundo.js":"./mundo.js?v=3","./cena.js":"./cena.js?v=3","./fisica.js":"./fisica.js?v=3","./materiais.js":"./materiais.js?v=3","./colisao.js":"./colisao.js?v=3","./efeitos.js":"./efeitos.js?v=3","./som.js":"./som.js?v=3","./pista.js":"./pista.js?v=3","./regras.js":"./regras.js?v=3","./robo.js":"./robo.js?v=3"}}</script>
 <script>
 // Baixa a pista toda ao mesmo tempo, em vez de um arquivo descobrir o outro. O celular aberto pelo código QR é só o controle: não precisa dela
 if(!(/^#[a-z0-9]{5}$/i.test(location.hash)&&(matchMedia('(pointer:coarse)').matches||/[?&]controle/.test(location.search)))){
  const poe=(rel,como,lista)=>lista.forEach(h=>{const l=document.createElement('link');l.rel=rel;if(como)l.as=como;if(como==='fetch')l.crossOrigin='';l.href=h;document.head.append(l)});
- poe('modulepreload','',['../../lib/three.module.min.js','../../lib/three.core.min.js','../../lib/cannon-es.js','mundo.js?v=2','cena.js?v=2','materiais.js?v=2','colisao.js?v=2','fisica.js?v=2','pista.js?v=2','regras.js?v=2','efeitos.js?v=2','som.js?v=2','robo.js?v=2']);
+ poe('modulepreload','',['../../lib/three.module.min.js','../../lib/three.core.min.js','../../lib/cannon-es.js','mundo.js?v=3','cena.js?v=3','materiais.js?v=3','colisao.js?v=3','fisica.js?v=3','pista.js?v=3','regras.js?v=3','efeitos.js?v=3','som.js?v=3','robo.js?v=3']);
  poe('preload','fetch',['texturas/asfalto.webp','texturas/areia.webp','texturas/concreto.webp','texturas/veio.webp']);poe('preload','image',['texturas/chao.webp','texturas/chao-mascara.webp'])}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body data-modo="toque">
 <main id="tela">
@@ -31,6 +31,7 @@ if(!(/^#[a-z0-9]{5}$/i.test(location.hash)&&(matchMedia('(pointer:coarse)').matc
   </div>
   <div class="missao" id="alvo"><svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 41 26H31v18H17V26H7z"/></svg><p><b>Melancia</b><span></span></p><em class="conta">0/4</em></div>
   <div id="topo">
+    <div class="modos" role="group" aria-label="Jeito de andar"></div>
     <button class="bCam" type="button">Câmera</button>
     <button class="bRec" type="button">Recomeçar</button>
     <button class="bSom" type="button">Som ligado</button>
@@ -48,7 +49,8 @@ if(!(/^#[a-z0-9]{5}$/i.test(location.hash)&&(matchMedia('(pointer:coarse)').matc
     <div id="teclas">
       <p class="forte"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> dirigir</p>
       <p><kbd>A</kbd><kbd>D</kbd> sozinhas: gira no lugar</p>
-      <p><kbd>V</kbd> curva ou diagonal</p>
+      <p><kbd>V</kbd> diagonal</p>
+      <p><kbd>B</kbd> corrida</p>
       <p class="forte"><kbd>Enter</kbd> <span id="tEnter">pegar</span></p>
       <details><summary>Braço à mão</summary>
         <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> mover</p>
@@ -79,7 +81,7 @@ if(!(/^#[a-z0-9]{5}$/i.test(location.hash)&&(matchMedia('(pointer:coarse)').matc
   <div class="zona" id="zB"><div class="pad" id="pB" role="application" tabindex="0" aria-label="Alavanca do braço: gira para os lados, sobe e desce. Use as teclas de seta."><span>sobe</span><span>desce</span><span>gira</span><span>gira</span><i>Braço</i></div></div>
   <div class="juntas" id="jD"></div>
   <div id="direita"><button type="button" id="bAcao" data-k="off">Pegar</button></div>
-  <div class="zona" id="zA"><div class="pad" id="pA" role="application" tabindex="0" aria-label="Alavanca para dirigir. Só para os lados, gira no lugar. Use as teclas de seta."><i>Dirigir</i></div><button class="bDi" type="button" aria-pressed="false" aria-label="Jeito de virar">Curva</button></div>
+  <div class="zona" id="zA"><div class="pad" id="pA" role="application" tabindex="0" aria-label="Alavanca para dirigir. Só para os lados, gira no lugar. Use as teclas de seta."><i>Dirigir</i></div><div class="modos" role="group" aria-label="Jeito de andar"></div></div>
 </section>
 <div id="menu" hidden>
   <div role="dialog" aria-label="Menu">
@@ -94,6 +96,6 @@ if(!(/^#[a-z0-9]{5}$/i.test(location.hash)&&(matchMedia('(pointer:coarse)').matc
 </div>
 <script src="../../lib/peerjs.min.js"></script>
 <script src="../../lib/qrcode.js"></script>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

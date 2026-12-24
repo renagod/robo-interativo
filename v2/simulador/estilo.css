@@ -135,5 +135,18 @@ body[data-modo=pc] #aviso,body[data-modo=tela] #aviso{bottom:auto;top:108px;font
 @media (max-height:460px){.embutido #parear{left:auto!important;width:300px!important;padding:8px 12px 8px 8px;font-size:14px}.embutido #qr{width:96px;height:96px}.embutido #parCod{display:none}}
 @media (prefers-reduced-motion:reduce){#aviso,#recado,.seta{transition:none!important}#fim{animation:none}}
 
-/* versão 2: troca entre curva e diagonal, no canto da alavanca de dirigir */
-#zA{position:relative}#zA .bDi{position:absolute;right:0;top:0;min-height:44px;padding:4px 10px;font-size:14px;pointer-events:auto;background:var(--base);color:var(--claro);z-index:2}#zA .bDi[aria-pressed=true]{background:var(--claro);color:var(--fundo)}body[data-modo=pc] .bDi,body[data-modo=tela] .bDi{display:none}
+/* versão 2: jeito de andar, em um seletor só, sempre fora da alavanca */
+.modos{display:grid;grid-template-columns:repeat(3,auto);background:var(--base);border-radius:13px;padding:3px;pointer-events:auto}.modos button{min-height:38px;padding:3px 9px;border-radius:10px;background:none;color:var(--claro);font-size:14px;line-height:1}.modos button[aria-pressed=true]{background:var(--claro);color:var(--tinta)}.modos button[data-m=cor][aria-pressed=true]{background:#ffc60a;color:#121317}
+#topo .modos{display:none}body[data-modo=pc] #topo .modos{display:grid}body:is([data-modo=pc],[data-modo=tela]) #zA .modos{display:none}@media (max-width:1050px){body[data-modo=pc] #topo .modos{display:none}}
+@media (orientation:portrait){
+ #zA .modos{position:absolute;left:0;top:50%;transform:translateY(-50%);grid-template-columns:1fr;z-index:2}
+ body[data-modo=toque]:not(.total) #ctl{grid-template-rows:auto calc(var(--dir) + 52px)}body[data-modo=toque]:not(.total) #zA{place-items:end center}body[data-modo=toque]:not(.total) #direita{place-items:end center}
+ body[data-modo=toque]:not(.total) #zA .modos{top:0;left:50%;transform:translateX(-50%);grid-template-columns:repeat(3,auto)}body[data-modo=toque]:not(.total) #zA .modos button{font-size:12.5px;padding:3px 6px}
+ body[data-modo=controle]:not(.total) #ctl{grid-template-rows:auto minmax(0,1fr) clamp(84px,16dvh,124px) calc(var(--dir) + 14px)}
+}
+@media (orientation:landscape){
+ body[data-modo=controle] #zA{grid-template-rows:auto minmax(0,1fr);gap:8px}body[data-modo=controle] #pA{--l:min(100cqw,calc(100cqh - 54px),230px)}
+ body[data-modo=toque] #zA .modos{position:absolute;left:0;bottom:calc(min(50dvh,170px) + 12px);background:#1f2227c4;z-index:2}body[data-modo=toque].total #zA .modos{bottom:calc(min(44dvh,136px) + 48px)}
+}
+@media (orientation:landscape){body[data-modo=controle] #zA{grid-template-columns:minmax(0,1fr);justify-items:center}body[data-modo=controle].total #zA .modos button{font-size:12.5px;padding:3px 4px}body[data-modo=controle].total #zA .modos{width:100%;grid-template-columns:repeat(3,1fr)}}
+@media (orientation:landscape){body[data-modo=controle].total #zB{place-items:start center}}@media (orientation:landscape) and (max-width:740px){body[data-modo=controle].total #zA .modos button{font-size:11px;padding:3px 1px;letter-spacing:-.02em}}

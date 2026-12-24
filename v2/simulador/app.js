@@ -3,7 +3,7 @@ import{ligar}from'./ligacao.js';
 import{R,N,POSES,fk,mao,abre as vao}from'./regras.js';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],lim=(v,a,b)=>Math.min(b,Math.max(a,v));
 const toque=matchMedia('(pointer:coarse)').matches,corpo=document.body;
-const ctl={dx:0,dy:0,bx:0,by:0,al:0,ga:0,inc:0,gi:0,par:0,pose:['',0],cam:0,rec:0,ac:0,man:0,di:0};
+const ctl={dx:0,dy:0,bx:0,by:0,al:0,ga:0,inc:0,gi:0,par:0,pose:['',0],cam:0,rec:0,ac:0,man:0,di:0,ri:0};
 // modos: toque (tudo no celular), controle (só os controles), pc (teclado) e tela (computador com um celular no controle)
 let modo=toque?'toque':'pc',jogo=null,sala=null,alvo=null,piloto=null,recebido=0,visto=null;
 const guarda={le(){try{return+localStorage.getItem('braco.melhor')||null}catch{return null}},poe(v){try{localStorage.setItem('braco.melhor',v)}catch{}},prova(){try{return+localStorage.getItem('braco.prova')||null}catch{return null}},poeProva(v){try{localStorage.setItem('braco.prova',v)}catch{}}};
@@ -15,7 +15,11 @@ const vibra=n=>{try{navigator.vibrate?.(n)}catch{}};
 const aplica=c=>jogo?.comanda(c),mandou=()=>modo==='controle'?envia():aplica(ctl);
 function pinta(){const b=$('#bPar');b.textContent=ctl.par?'Liberar':'Parar';b.setAttribute('aria-pressed',!!ctl.par);$('#parado').hidden=!ctl.par||modo!=='pc';$('#bSai').hidden=modo!=='controle';$('#bUsa').hidden=modo!=='toque'}
 const pose=p=>{ctl.pose=[p,ctl.pose[1]+1];mandou()},parar=()=>{ctl.par=ctl.par?0:1;if(ctl.par)solta();pinta();mandou()},camera=()=>{ctl.cam++;mandou()},recomeca=()=>{ctl.rec++;ctl.par=0;pinta();mandou()},acao=()=>{ctl.ac++;vibra(20);mandou()};
-const diagonal=()=>{ctl.di=ctl.di?0:1;$$('.bDi').forEach(b=>{b.setAttribute('aria-pressed',!!ctl.di);b.textContent=ctl.di?'Diagonal':'Curva'});aviso(ctl.di?'Diagonal: as quatro rodas viram juntas.':'Curva. Só para o lado, ele gira no lugar.');mandou()};$$('.bDi').forEach(b=>b.onclick=e=>{diagonal();e.currentTarget.blur()});
+// jeito de andar: manobra (devagar, para pegar objetos), corrida (força total) ou diagonal (devagar, as quatro rodas viram juntas)
+const ANDAR={man:['Manobra','Manobra: devagar, para pegar as coisas.'],cor:['Corrida','Corrida: força total.'],dia:['Diagonal','Diagonal: anda de lado sem virar o corpo.']},andando=()=>ctl.ri?'cor':ctl.di?'dia':'man';
+$$('.modos').forEach(m=>m.innerHTML=Object.entries(ANDAR).map(([k,v])=>`<button type="button" data-m="${k}">${v[0]}</button>`).join(''));
+const pintaRi=()=>$$('.modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===andando())),andar=m=>{if(m===andando())return;ctl.ri=+(m==='cor');ctl.di=+(m==='dia');pintaRi();vibra(15);aviso(ANDAR[m][1]);mandou()};pintaRi();
+$$('.modos').forEach(m=>m.onclick=e=>{const b=e.target.closest('button');if(b){andar(b.dataset.m);b.blur()}});
 $('#bPar').onclick=e=>{parar();e.currentTarget.blur()};
 $('#bTec').onclick=e=>{e.currentTarget.setAttribute('aria-expanded',corpo.classList.toggle('teclas'));e.currentTarget.blur()};
 const menu=v=>{$('#menu').hidden=!v;$$('.bMenu').forEach(b=>b.setAttribute('aria-expanded',v))};$$('.bMenu').forEach(b=>b.onclick=()=>menu($('#menu').hidden));$('#menu').onclick=e=>{if(e.target.id==='menu'||e.target.closest('button'))menu(false)};
@@ -59,7 +63,7 @@ $$('[data-total]').forEach(b=>b.onclick=()=>+b.dataset.total!==+total&&chave(!to
 const TEC={KeyW:['dy',1],KeyS:['dy',-1],KeyA:['dx',-1],KeyD:['dx',1],ArrowLeft:['bx',-1],ArrowRight:['bx',1],ArrowUp:['by',1],ArrowDown:['by',-1],KeyR:['al',1],KeyF:['al',-1],KeyQ:['ga',1],KeyE:['ga',-1],KeyT:['inc',1],KeyG:['inc',-1],KeyZ:['gi',-1],KeyX:['gi',1]},baixo=new Set;
 const teclas=()=>{const s={};for(const c of Object.values(TEC))s[c[0]]=0;for(const k of baixo)s[TEC[k][0]]+=TEC[k][1];Object.assign(ctl,s);mandou()};
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input'))return;if(TEC[e.code]){e.preventDefault();if(!e.repeat){baixo.add(e.code);teclas()}return}if(e.repeat||modo==='tela')return;const bt=e.target.tagName==='BUTTON'||e.target.tagName==='A';
- if(e.code==='Escape')menu(false);else if((e.code==='Enter'||e.code==='NumpadEnter')&&!bt)acao();else if(e.code==='Space'&&!bt){e.preventDefault();parar()}else if(e.code==='KeyC')camera();else if(e.code==='KeyV')diagonal();else if(e.code==='KeyM')trocaSom();else if(/^(Digit|Numpad)[1-4]$/.test(e.code))pose(['guardar','pegar','empe','alcancar'][+e.code.at(-1)-1])});
+ if(e.code==='Escape')menu(false);else if((e.code==='Enter'||e.code==='NumpadEnter')&&!bt)acao();else if(e.code==='Space'&&!bt){e.preventDefault();parar()}else if(e.code==='KeyC')camera();else if(e.code==='KeyV')andar(ctl.di?'man':'dia');else if(e.code==='KeyB')andar(ctl.ri?'man':'cor');else if(e.code==='KeyM')trocaSom();else if(/^(Digit|Numpad)[1-4]$/.test(e.code))pose(['guardar','pegar','empe','alcancar'][+e.code.at(-1)-1])});
 addEventListener('keyup',e=>{if(baixo.delete(e.code))teclas()});addEventListener('blur',()=>{if(baixo.size){baixo.clear();teclas()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(modo!=='controle')som()?.volta()}else{som()?.cala();solta();baixo.clear();mandou()}});document.addEventListener('gesturestart',e=>e.preventDefault());
 // girar a câmera arrastando na pista
@@ -77,7 +81,7 @@ let vv=0;setInterval(()=>{if(modo==='controle'){if(visto)painel(visto);return}if
 // ---------- celular e computador trocam estados completos, várias vezes por segundo
 let serie=0,ultimo=0;const envia=()=>{if(!sala||modo!=='controle')return;ultimo=performance.now();sala.presence({k:'ctl',para:alvo,n:++serie,c:{...ctl}}).catch(()=>{})};
 const NUM=['dx','dy','bx','by','al','ga','inc','gi'],CONTA=['cam','rec','ac'],txt=(v,n)=>String(v??'').slice(0,n);
-const limpa=c=>{const o={};if(!c||typeof c!=='object')return null;for(const k of NUM)o[k]=lim(+c[k]||0,-1,1);for(const k of CONTA)o[k]=+c[k]||0;o.par=0;o.man=c.man?1:0;o.di=c.di?1:0;o.pose=Array.isArray(c.pose)?[String(c.pose[0]),+c.pose[1]||0]:['',0];return o};
+const limpa=c=>{const o={};if(!c||typeof c!=='object')return null;for(const k of NUM)o[k]=lim(+c[k]||0,-1,1);for(const k of CONTA)o[k]=+c[k]||0;o.par=0;o.man=c.man?1:0;o.di=c.di?1:0;o.ri=c.ri?1:0;o.pose=Array.isArray(c.pose)?[String(c.pose[0]),+c.pose[1]||0]:['',0];return o};
 let base=null,nVisto=-1,toquesR=null,avR=null;
 function chegou(peers){const eu=peers.find(p=>p.sameTab),meus=peers.filter(p=>p.isMe&&!p.sameTab&&p.kind==='viewer');
  if(modo==='controle'){const t=meus.find(p=>p.peer===alvo&&p.presence.k==='tela')||meus.find(p=>p.presence.k==='tela');corpo.classList.toggle('ligado',!!t);if(!t){visto=null;return}if(alvo!==t.peer){alvo=t.peer;envia()}
@@ -86,7 +90,7 @@ function chegou(peers){const eu=peers.find(p=>p.sameTab),meus=peers.filter(p=>p.
  if(modo==='toque')return;
  const cts=eu?meus.filter(p=>p.presence.k==='ctl'&&p.presence.para===eu.peer).sort((a,b)=>b.updatedAt-a.updatedAt):[],p=cts.find(p=>p.peer===piloto&&Date.now()-p.updatedAt<2000)||cts[0];   // quem já pilota continua até sumir
  if(p){const n=+p.presence.n;if(piloto!==p.peer){piloto=p.peer;nVisto=-1;const c=limpa(p.presence.c);base={pose:ctl.pose[1]-(c?.pose[1]||0)};for(const k of CONTA)base[k]=ctl[k]-(c?.[k]||0);muda('tela');navigator.wakeLock?.request('screen').catch(()=>{});aviso(noAr||mudo()?'Celular no controle. Pode pilotar!':'Celular no controle. Para ouvir o som, clique uma vez nesta tela.')}
-  if(n!==nVisto){nVisto=n;recebido=performance.now();const c=limpa(p.presence.c);if(c){for(const k of CONTA)c[k]+=base[k];c.pose[1]+=base.pose;if(c.man!==ctl.man)aviso(c.man?'Controle total do braço, pelo celular.':'Braço automático.');Object.assign(ctl,c);pinta();aplica(ctl)}}}
+  if(n!==nVisto){nVisto=n;recebido=performance.now();const c=limpa(p.presence.c);if(c){for(const k of CONTA)c[k]+=base[k];c.pose[1]+=base.pose;if(c.man!==ctl.man)aviso(c.man?'Controle total do braço, pelo celular.':'Braço automático.');Object.assign(ctl,c);pinta();pintaRi();aplica(ctl)}}}
  else if(piloto){piloto=null;solta();ctl.man=0;aplica(ctl);muda('pc');aviso('O celular saiu do controle.')}}
 // se o celular ficar mudo, o robô para, como no robô de verdade
 setInterval(()=>{if(piloto&&performance.now()-recebido>700&&NUM.some(k=>ctl[k])){solta();aplica(ctl);aviso('Sem sinal do celular: robô parado.')}if(modo==='controle'&&performance.now()-ultimo>220)envia()},120);

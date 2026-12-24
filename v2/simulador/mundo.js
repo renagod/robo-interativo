@@ -9,7 +9,7 @@ import{som}from'./som.js';
 import{Veiculo}from'./fisica.js';
 import{LARGADA,PALETE,CERCA,POSTES,progresso,apoio,chao}from'./pista.js';
 import{N,LIM,VEL,POSES,ALTO,R,lim,centro,fk,mao,abre,fecha,folga,esforco,ik,caminho,Rodas}from'./regras.js';
-export const PARADO={dx:0,dy:0,bx:0,by:0,al:0,ga:0,inc:0,gi:0,par:0,di:0,pose:['',0],cam:0,rec:0,ac:0,man:0};
+export const PARADO={dx:0,dy:0,bx:0,by:0,al:0,ga:0,inc:0,gi:0,par:0,di:0,ri:0,pose:['',0],cam:0,rec:0,ac:0,man:0};
 const AV=['','O braço encostaria em alguma coisa.'], MASSAS=[['braco',.196,.08,0,0],['ante',.187,0,.05,0],['punho',.123,0,0,.03],['mao',.274,0,0,.128]];
 export async function cria(cv,avisa){
  const r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
@@ -114,7 +114,7 @@ export async function cria(cv,avisa){
   const I=auto?MAO:ctl,on=!ctl.par;if(ctl.rec!==ult.rec){ult.rec=ctl.rec;solta();zera();avisa('recomecou')}if(ctl.cam!==ult.cam){ult.cam=ctl.cam;camera=(camera+1)%4;orb={y:0,p:0,t:0};avisa('camera',['Automática','De trás','De lado','Na garra'][camera])}
   if(ctl.pose[1]!==ult.pose){ult.pose=ctl.pose[1];const p=POSES[ctl.pose[0]];if(p&&on)rota=preso&&ctl.pose[0]==='guardar'?[{...j,base:0,ombro:ALTO[0],cotovelo:ALTO[1],punho:ALTO[2],giro:0}]:caminho(j,p,!!preso).map(q=>!preso&&ctl.pose[0]!=='alcancar'?{...q,base:0}:q);else if(!on)msg('Robô parado. Use Liberar para voltar a mover.')}
   // rodas: a mesma direção, o mesmo freio em X e os mesmos tetos do programa do robô
-  const deitado=c.inclina()>55,w=c.rodas;rd.passo(dt,{on:on&&!deitado,y:I.dy,x:I.dx,diag:!auto&&!!ctl.di,giro:auto?MAO.giro:undefined,braco:!!(I.by||I.al||rota),alcance:Math.abs(fk(j).x),base:j.base,real:[(w[0].om+w[2].om)/12.566,(w[1].om+w[3].om)/12.566]});mot=rd.lado;w.forEach((k,i)=>k.dir=rd.ang[i]*R);
+  const deitado=c.inclina()>55,w=c.rodas;rd.passo(dt,{on:on&&!deitado,y:I.dy,x:I.dx,diag:!auto&&!!ctl.di,giro:auto?MAO.giro:undefined,braco:!!(I.by||I.al||rota),alcance:Math.abs(fk(j).x),base:j.base,forca:auto||ctl.ri?1:.3,real:[(w[0].om+w[2].om)/12.566,(w[1].om+w[3].om)/12.566]});mot=rd.lado;w.forEach((k,i)=>k.dir=rd.ang[i]*R);
   c.alvo=[mot[0],mot[1]];if(on&&!deitado){moveBraco(dt,I);ajuda(dt,I)}
   // centro de massa com o braço na posição atual e o objeto na garra
   c.massaEm(...centro(j,preso?.massa));

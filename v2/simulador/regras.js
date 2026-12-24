@@ -41,12 +41,12 @@ export const direcao=(modo,t)=>{const d={ang:[0,0,0,0],lado:[1,1],raio:1e6};   /
 export class Rodas{constructor(){this.zera()}
  zera(){this.modo=EM_X;this.ang=direcao(EM_X,0).ang;this.lado=[0,0];this.anda=0;this.curva=0;this.parado=9;this.troca=0;this.alinhado=true}
  // y: andar, x: virar (positivo para a direita), de -1 a 1. real: rotação das rodas da esquerda e da direita, em voltas por segundo
- passo(dt,{on,y,x,diag,giro,braco,alcance,real,base=0}){const ate=(a,b,p)=>a+lim(b-a,-p,p);if(!on)y=x=0;
+ passo(dt,{on,y,x,diag,giro,braco,alcance,real,base=0,forca=1}){const ate=(a,b,p)=>a+lim(b-a,-p,p);if(!on)y=x=0;
   const noLugar=!diag&&(giro??(Math.abs(x)>.2&&Math.abs(y)<(this.modo===NO_LUGAR?.25:.15))),quer=Math.abs(y)>.02||noLugar,rodando=Math.max(Math.abs(real[0]),Math.abs(real[1]))>.35;this.parado=quer?0:this.parado+dt;
   const m=!on||!quer&&(this.parado>1.5||braco)?EM_X:!quer?this.modo:noLugar?NO_LUGAR:diag?DIAGONAL:CURVA;
   if(m!==this.modo){this.troca+=dt;y=x=0;if(Math.abs(this.anda)<.02&&!rodando||!on&&this.troca>.8){this.modo=m;this.alinhado=false;this.curva=0;this.troca=0}}else this.troca=0;
   if(this.modo<2)this.curva=ate(this.curva,quer&&m===this.modo?-x*35:this.curva,120*dt);
   const d=direcao(this.modo,this.modo===EM_X?(Math.abs(Math.sin(base*R))>.7?20:0):this.curva);let falta=0;this.ang=this.ang.map((a,i)=>{const n=ate(a,d.ang[i],220*dt);falta=Math.max(falta,Math.abs(d.ang[i]-n));return n});if(falta<5)this.alinhado=true;
-  const longe=alcance>340,lat=longe?2:3.5,maior=Math.max(...d.lado.map(Math.abs));let q=this.modo===NO_LUGAR?-x*.5:y,teto=longe?.45:braco?.6:1;if(this.modo===EM_X||!this.alinhado||m!==this.modo)q=0;
+  const longe=alcance>340,lat=longe?2:3.5,maior=Math.max(...d.lado.map(Math.abs));let q=(this.modo===NO_LUGAR?-x*.5:y)*forca,teto=longe?.45:braco?.6:1;if(this.modo===EM_X||!this.alinhado||m!==this.modo)q=0;
   teto=Math.min(teto,Math.sqrt(lat*d.raio)/(VOLTAS*RODA_M),maior>1?1/maior:1);q=lim(q,-teto,teto);
   this.anda=on?ate(this.anda,q,(Math.abs(q)<Math.abs(this.anda)?2.4:1.3)*(longe?.6:1)*dt):0;this.lado=d.lado.map(l=>l*this.anda)}}
