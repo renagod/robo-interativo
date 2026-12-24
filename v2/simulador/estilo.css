@@ -150,3 +150,4 @@ body[data-modo=pc] #aviso,body[data-modo=tela] #aviso{bottom:auto;top:108px;font
 }
 @media (orientation:landscape){body[data-modo=controle] #zA{grid-template-columns:minmax(0,1fr);justify-items:center}body[data-modo=controle].total #zA .modos button{font-size:12.5px;padding:3px 4px}body[data-modo=controle].total #zA .modos{width:100%;grid-template-columns:repeat(3,1fr)}}
 @media (orientation:landscape){body[data-modo=controle].total #zB{place-items:start center}}@media (orientation:landscape) and (max-width:740px){body[data-modo=controle].total #zA .modos button{font-size:11px;padding:3px 1px;letter-spacing:-.02em}}
+.modos kbd{display:none}body[data-modo=pc] #topo .modos kbd{display:inline-grid;margin-left:5px;font-size:12px;min-width:18px;padding:1px 4px;background:#ffffff26;color:inherit;border-radius:5px}body[data-modo=pc] #topo .modos [aria-pressed=true] kbd{background:#0000001f}

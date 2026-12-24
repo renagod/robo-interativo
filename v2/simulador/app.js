@@ -17,7 +17,7 @@ function pinta(){const b=$('#bPar');b.textContent=ctl.par?'Liberar':'Parar';b.se
 const pose=p=>{ctl.pose=[p,ctl.pose[1]+1];mandou()},parar=()=>{ctl.par=ctl.par?0:1;if(ctl.par)solta();pinta();mandou()},camera=()=>{ctl.cam++;mandou()},recomeca=()=>{ctl.rec++;ctl.par=0;pinta();mandou()},acao=()=>{ctl.ac++;vibra(20);mandou()};
 // jeito de andar: manobra (devagar, para pegar objetos), corrida (força total) ou diagonal (devagar, as quatro rodas viram juntas)
 const ANDAR={man:['Manobra','Manobra: devagar, para pegar as coisas.'],cor:['Corrida','Corrida: força total.'],dia:['Diagonal','Diagonal: anda de lado sem virar o corpo.']},andando=()=>ctl.ri?'cor':ctl.di?'dia':'man';
-$$('.modos').forEach(m=>m.innerHTML=Object.entries(ANDAR).map(([k,v])=>`<button type="button" data-m="${k}">${v[0]}</button>`).join(''));
+$$('.modos').forEach(m=>m.innerHTML=Object.entries(ANDAR).map(([k,v])=>`<button type="button" data-m="${k}">${v[0]}${k==='cor'?'<kbd>B</kbd>':k==='dia'?'<kbd>V</kbd>':''}</button>`).join(''));
 const pintaRi=()=>$$('.modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===andando())),andar=m=>{if(m===andando())return;ctl.ri=+(m==='cor');ctl.di=+(m==='dia');pintaRi();vibra(15);aviso(ANDAR[m][1]);mandou()};pintaRi();
 $$('.modos').forEach(m=>m.onclick=e=>{const b=e.target.closest('button');if(b){andar(b.dataset.m);b.blur()}});
 $('#bPar').onclick=e=>{parar();e.currentTarget.blur()};
